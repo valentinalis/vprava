@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер MS Access: Сортування та Фільтрація</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        /* Access Custom Theme Colors */
+        .access-header { background-color: #a4373a; }
+        .access-ribbon { background-color: #f3f3f3; border-bottom: 1px solid #d1d1d1; }
+        .access-ribbon-tab { background-color: #a4373a; color: white; }
+        .access-table-header { background-color: #e1e6ee; border-color: #b0b9c6; }
+        .access-table-header:hover { background-color: #d0d7e5; }
+        .access-selected-col { background-color: #e8eeec; }
+        .access-row-even { background-color: #ffffff; }
+        .access-row-odd { background-color: #f4f6f9; }
+        .access-row:hover { background-color: #e5efff !important; }
+        .access-status { background-color: #f3f3f3; border-top: 1px solid #d1d1d1; }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col text-slate-800">
+
+    <!-- Top Access Window Titlebar -->
+    <header class="access-header text-white px-4 py-2 flex justify-between items-center shadow-md">
+        <div class="flex items-center space-x-3">
+            <div class="bg-white text-[#a4373a] font-bold px-2 py-0.5 rounded text-sm shadow">A</div>
+            <h1 class="font-semibold text-sm md:text-base tracking-wide">База даних1 : База даних (Format MS Access) - Таблиця: Учні</h1>
+        </div>
+        <div class="text-xs bg-red-800/60 px-3 py-1 rounded-full border border-red-400/30">
+            Навчальний режим
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- Left / Top Column: Learning Quest Controls -->
+        <aside class="lg:w-80 bg-white border-r border-slate-300 flex flex-col shadow-sm shrink-0">
+            <div class="p-4 bg-slate-800 text-white flex justify-between items-center">
+                <div>
+                    <h2 class="font-bold text-lg flex items-center gap-2">
+                        <span>🎯</span> Навчальні завдання
+                    </h2>
+                    <p class="text-xs text-slate-300">Виконуйте дії в таблиці Access</p>
+                </div>
+                <span id="progress-badge" class="bg-amber-500 text-slate-900 font-extrabold text-xs px-2.5 py-1 rounded-full">
+                    0 / 5
+                </span>
+            </div>
+
+            <!-- Task List -->
+            <div class="p-4 space-y-3 overflow-y-auto flex-1 text-sm">
+                
+                <!-- Task 1 -->
+                <div id="task-card-1" class="p-3.5 border-2 border-slate-200 rounded-xl bg-slate-50 transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-slate-700">Завдання 1</span>
+                        <span id="task-status-1" class="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-semibold">Не виконано</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Відсортуйте таблицю за стовпчиком <strong>"Прізвище"</strong> за зростанням (від <strong>А до Я</strong>).
+                    </p>
+                </div>
+
+                <!-- Task 2 -->
+                <div id="task-card-2" class="p-3.5 border-2 border-slate-200 rounded-xl bg-slate-50 transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-slate-700">Завдання 2</span>
+                        <span id="task-status-2" class="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-semibold">Не виконано</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Відфільтруйте записи так, щоб відображалися лише учні <strong>9 класу</strong>.
+                    </p>
+                </div>
+
+                <!-- Task 3 -->
+                <div id="task-card-3" class="p-3.5 border-2 border-slate-200 rounded-xl bg-slate-50 transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-slate-700">Завдання 3</span>
+                        <span id="task-status-3" class="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-semibold">Не виконано</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Знайдіть учнів, які мають <strong>Середній бал більше 9.0</strong> (Фільтр > 9.0).
+                    </p>
+                </div>
+
+                <!-- Task 4 -->
+                <div id="task-card-4" class="p-3.5 border-2 border-slate-200 rounded-xl bg-slate-50 transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-slate-700">Завдання 4</span>
+                        <span id="task-status-4" class="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-semibold">Не виконано</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Відобразіть лише тих учнів, які відвідують гуртки (перевірте стовпчик <strong>"Гурток" = Так</strong>).
+                    </p>
+                </div>
+
+                <!-- Task 5 -->
+                <div id="task-card-5" class="p-3.5 border-2 border-slate-200 rounded-xl bg-slate-50 transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-slate-700">Завдання 5</span>
+                        <span id="task-status-5" class="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-semibold">Не виконано</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Повністю <strong>скиньте всі фільтри</strong>, щоб у таблиці знову було 10 записів.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Help / Reset Footer -->
+            <div class="p-3 bg-slate-100 border-t border-slate-200 text-center">
+                <button onclick="resetAll(true)" class="w-full bg-slate-700 hover:bg-slate-800 text-white font-medium text-xs py-2 px-4 rounded-lg transition shadow-sm flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Скинути прогрес і таблицю
+                </button>
+            </div>
+        </aside>
+
+        <!-- Right Area: Access Interface -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-slate-200">
+            
+            <!-- MS Access Ribbon Menu Panel -->
+            <div class="access-ribbon p-2 flex flex-wrap items-center gap-2 md:gap-4 text-xs select-none">
+                
+                <!-- Ribbon Group: Sort -->
+                <div class="flex items-center space-x-1 border-r border-slate-300 pr-3">
+                    <div class="flex flex-col items-center">
+                        <button onclick="sortCurrentColumn('asc')" class="px-2.5 py-1.5 hover:bg-slate-200 rounded border border-transparent hover:border-slate-300 flex items-center gap-1.5 font-medium text-slate-700">
+                            <span class="text-amber-600 font-bold text-sm">A↓</span> Зростання
+                        </button>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <button onclick="sortCurrentColumn('desc')" class="px-2.5 py-1.5 hover:bg-slate-200 rounded border border-transparent hover:border-slate-300 flex items-center gap-1.5 font-medium text-slate-700">
+                            <span class="text-amber-600 font-bold text-sm">Z↓</span> Спадання
+                        </button>
+                    </div>
+                    <button onclick="clearSorting()" class="px-2 py-1.5 hover:bg-slate-200 rounded border border-transparent hover:border-slate-300 text-slate-600">
+                        Видалити сортування
+                    </button>
+                </div>
+
+                <!-- Ribbon Group: Filter -->
+                <div class="flex items-center space-x-1 border-r border-slate-300 pr-3">
+                    <button id="ribbon-toggle-filter-btn" onclick="toggleFilterModal()" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 rounded font-semibold text-slate-700 shadow-sm flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"></path></svg>
+                        Фільтр
+                    </button>
+                    <button onclick="resetAllFilters()" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded font-medium flex items-center gap-1">
+                        ✖ Скинути всі фільтри
+                    </button>
+                </div>
+
+                <!-- Info Hint -->
+                <div class="text-slate-500 text-xs hidden md:block italic">
+                    💡 Порада: натисніть на заголовок стовпця для швидкого сортування або фільтрації.
+                </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="flex-1 overflow-auto p-4">
+                <div class="bg-white rounded border border-slate-300 shadow-sm min-w-[700px]">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="access-table-header text-slate-700 text-xs font-bold border-b border-slate-300">
+                                <!-- ID Column -->
+                                <th onclick="selectColumn('id')" class="p-2 border-r border-slate-300 cursor-pointer hover:bg-slate-300/50 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span>Код (ID)</span>
+                                        <span id="sort-icon-id" class="text-amber-700 font-bold"></span>
+                                    </div>
+                                </th>
+                                <!-- Lastname Column -->
+                                <th onclick="selectColumn('lastName')" class="p-2 border-r border-slate-300 cursor-pointer hover:bg-slate-300/50 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span>Прізвище</span>
+                                        <span id="sort-icon-lastName" class="text-amber-700 font-bold"></span>
+                                    </div>
+                                </th>
+                                <!-- Firstname Column -->
+                                <th onclick="selectColumn('firstName')" class="p-2 border-r border-slate-300 cursor-pointer hover:bg-slate-300/50 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span>Ім'я</span>
+                                        <span id="sort-icon-firstName" class="text-amber-700 font-bold"></span>
+                                    </div>
+                                </th>
+                                <!-- Grade Column -->
+                                <th onclick="selectColumn('grade')" class="p-2 border-r border-slate-300 cursor-pointer hover:bg-slate-300/50 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span>Клас</span>
+                                        <span id="sort-icon-grade" class="text-amber-700 font-bold"></span>
+                                    </div>
+                                </th>
+                                <!-- Score Column -->
+                                <th onclick="selectColumn('score')" class="p-2 border-r border-slate-300 cursor-pointer hover:bg-slate-300/50 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span>Сер. Бал</span>
+                                        <span id="sort-icon-score" class="text-amber-700 font-bold"></span>
+                                    </div>
+                                </th>
+                                <!-- City Column -->
+                                <th onclick="selectColumn('city')" class="p-2 border-r border-slate-300 cursor-pointer hover:bg-slate-300/50 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span>Місто</span>
+                                        <span id="sort-icon-city" class="text-amber-700 font-bold"></span>
+                                    </div>
+                                </th>
+                                <!-- Club Active Column -->
+                                <th onclick="selectColumn('club')" class="p-2 border-r border-slate-300 cursor-pointer hover:bg-slate-300/50 transition text-center">
+                                    <div class="flex items-center justify-between">
+                                        <span>Гурток</span>
+                                        <span id="sort-icon-club" class="text-amber-700 font-bold"></span>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Rows populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Access Status Bar -->
+            <footer class="access-status px-4 py-2 text-xs flex justify-between items-center text-slate-600 font-mono">
+                <div class="flex items-center space-x-4">
+                    <span id="status-record-count">Записів: 10 з 10</span>
+                    <span id="status-filter-active" class="hidden text-rose-700 font-bold bg-rose-100 px-2 py-0.5 rounded">
+                        Фільтр застосовано
+                    </span>
+                    <span id="status-sort-active" class="hidden text-amber-800 font-bold bg-amber-100 px-2 py-0.5 rounded">
+                        Сортування: Ні
+                    </span>
+                </div>
+                <div>Таблиця: Учні</div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Filter Modal Dialog (Access Style) -->
+    <div id="filter-modal" class="fixed inset-0 bg-slate-900/40 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-xl border border-slate-300 w-full max-w-md overflow-hidden">
+            <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-300 flex justify-between items-center">
+                <h3 id="modal-title" class="font-bold text-sm text-slate-700">Фільтрація стовпця</h3>
+                <button onclick="toggleFilterModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+            </div>
+            
+            <div class="p-4 space-y-4">
+                
+                <!-- Quick Search Text Condition -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Фільтр за умовами:</label>
+                    <div class="flex gap-2">
+                        <select id="filter-condition-op" class="border border-slate-300 text-xs rounded px-2 py-1.5 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                            <option value="contains">містить</option>
+                            <option value="equals">дорівнює (=)</option>
+                            <option value="gt">більше (&gt;)</option>
+                            <option value="lt">менше (&lt;)</option>
+                        </select>
+                        <input type="text" id="filter-text-val" placeholder="Введіть значення..." class="flex-1 border border-slate-300 text-xs rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-200 pt-3">
+                    <label class="block text-xs font-bold text-slate-600 mb-2">Або виберіть зі списку:</label>
+                    <div id="filter-checkbox-list" class="max-h-36 overflow-y-auto border border-slate-200 rounded p-2 bg-slate-50 space-y-1 text-xs">
+                        <!-- Checkboxes populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-between">
+                <button onclick="clearCurrentColumnFilter()" class="text-xs text-red-600 hover:underline">Очистити фільтр стовпця</button>
+                <div class="space-x-2">
+                    <button onclick="toggleFilterModal()" class="px-3 py-1.5 border border-slate-300 text-slate-600 rounded text-xs hover:bg-slate-100">Скасувати</button>
+                    <button onclick="applyColumnFilter()" class="px-4 py-1.5 bg-amber-600 text-white font-medium rounded text-xs hover:bg-amber-700 shadow-sm">Застосувати</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Modal (Tasks Complete) -->
+    <div id="win-modal" class="fixed inset-0 bg-slate-900/60 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 text-center max-w-sm border-4 border-amber-400 animate-bounce-short">
+            <div class="text-5xl mb-3">🎉</div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Чудова робота!</h3>
+            <p class="text-sm text-slate-600 mb-4">
+                Ви успішно виконали всі навчальні завдання із сортування та фільтрації даних у MS Access!
+            </p>
+            <button onclick="closeWinModal()" class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition shadow">
+                Продовжити практику
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // Initial Sample Data (MS Access Table: Учні)
+        const initialStudentsData = [
+            { id: 1, lastName: "Шевченко", firstName: "Тарас", grade: 9, score: 9.5, city: "Київ", club: true },
+            { id: 2, lastName: "Коваленко", firstName: "Олена", grade: 8, score: 8.2, city: "Львів", club: false },
+            { id: 3, lastName: "Бойко", firstName: "Андрій", grade: 9, score: 10.0, city: "Харків", club: true },
+            { id: 4, lastName: "Мельник", firstName: "Марія", grade: 10, score: 7.8, city: "Київ", club: false },
+            { id: 5, lastName: "Кравченко", firstName: "Дмитро", grade: 8, score: 9.1, city: "Одеса", club: true },
+            { id: 6, lastName: "Ткаченко", firstName: "Оксана", grade: 9, score: 8.7, city: "Київ", club: true },
+            { id: 7, lastName: "Ковальчук", firstName: "Ігор", grade: 10, score: 6.9, city: "Львів", club: false },
+            { id: 8, lastName: "Шевчук", firstName: "Анна", grade: 8, score: 9.8, city: "Харків", club: true },
+            { id: 9, lastName: "Бондаренко", firstName: "Максим", grade: 9, score: 7.4, city: "Одеса", club: false },
+            { id: 10, lastName: "Лисенко", firstName: "Софія", grade: 10, score: 9.3, city: "Київ", club: true }
+        ];
+
+        let students = [...initialStudentsData];
+        let selectedColumn = 'lastName'; // default selected column
+
+        // State for Filtering and Sorting
+        let sortState = { col: null, dir: null }; // { col: 'lastName', dir: 'asc'|'desc' }
+        let filterState = {}; // { colKey: { op: 'contains'|'equals'|'gt'|'lt', val: '', selectedVals: [] } }
+
+        // Quest Tracking State
+        const completedTasks = { 1: false, 2: false, 3: false, 4: false, 5: false };
+
+        // Column Labels Mapping
+        const colLabels = {
+            id: "Код (ID)",
+            lastName: "Прізвище",
+            firstName: "Ім'я",
+            grade: "Клас",
+            score: "Сер. Бал",
+            city: "Місто",
+            club: "Гурток"
+        };
+
+        // Initialize App
+        window.onload = function() {
+            renderTable();
+            updateStatus();
+        };
+
+        // Render Table Rows based on current sort & filters
+        function renderTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            // Apply Filters
+            let processed = students.filter(student => {
+                for (let col in filterState) {
+                    const rule = filterState[col];
+                    if (!rule) continue;
+                    
+                    const val = student[col];
+
+                    // Checkbox list filter if populated
+                    if (rule.selectedVals && rule.selectedVals.length > 0) {
+                        const stringVal = col === 'club' ? (val ? "Так" : "Ні") : String(val);
+                        if (!rule.selectedVals.includes(stringVal)) return false;
+                    }
+
+                    // Condition Filter
+                    if (rule.val !== undefined && rule.val !== '') {
+                        const targetVal = rule.val.toString().toLowerCase();
+                        
+                        if (rule.op === 'equals') {
+                            if (col === 'club') {
+                                const boolTarget = targetVal === 'так' || targetVal === 'true';
+                                if (val !== boolTarget) return false;
+                            } else if (String(val).toLowerCase() !== targetVal) return false;
+                        } else if (rule.op === 'contains') {
+                            if (!String(val).toLowerCase().includes(targetVal)) return false;
+                        } else if (rule.op === 'gt') {
+                            if (Number(val) <= Number(rule.val)) return false;
+                        } else if (rule.op === 'lt') {
+                            if (Number(val) >= Number(rule.val)) return false;
+                        }
+                    }
+                }
+                return true;
+            });
+
+            // Apply Sort
+            if (sortState.col && sortState.dir) {
+                processed.sort((a, b) => {
+                    let valA = a[sortState.col];
+                    let valB = b[sortState.col];
+
+                    if (typeof valA === 'string') {
+                        const res = valA.localeCompare(valB, 'uk');
+                        return sortState.dir === 'asc' ? res : -res;
+                    } else {
+                        return sortState.dir === 'asc' ? valA - valB : valB - valA;
+                    }
+                });
+            }
+
+            // Populate DOM Rows
+            processed.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = `access-row ${index % 2 === 0 ? 'access-row-even' : 'access-row-odd'} border-b border-slate-200 text-slate-800 transition`;
+
+                tr.innerHTML = `
+                    <td class="p-2 border-r border-slate-200 font-mono text-xs ${selectedColumn === 'id' ? 'access-selected-col' : ''}">${item.id}</td>
+                    <td class="p-2 border-r border-slate-200 font-semibold ${selectedColumn === 'lastName' ? 'access-selected-col' : ''}">${item.lastName}</td>
+                    <td class="p-2 border-r border-slate-200 ${selectedColumn === 'firstName' ? 'access-selected-col' : ''}">${item.firstName}</td>
+                    <td class="p-2 border-r border-slate-200 ${selectedColumn === 'grade' ? 'access-selected-col' : ''}">${item.grade}-А</td>
+                    <td class="p-2 border-r border-slate-200 font-medium ${selectedColumn === 'score' ? 'access-selected-col' : ''}">${item.score.toFixed(1)}</td>
+                    <td class="p-2 border-r border-slate-200 ${selectedColumn === 'city' ? 'access-selected-col' : ''}">${item.city}</td>
+                    <td class="p-2 border-r border-slate-200 text-center ${selectedColumn === 'club' ? 'access-selected-col' : ''}">
+                        <input type="checkbox" ${item.club ? 'checked' : ''} disabled class="rounded border-slate-300 text-amber-600">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateHeaderIcons();
+            updateStatus(processed.length);
+            evaluateQuests(processed);
+        }
+
+        // Set Active Column Selection
+        function selectColumn(colKey) {
+            selectedColumn = colKey;
+            renderTable();
+        }
+
+        // Sort Column
+        function sortCurrentColumn(direction) {
+            if (!selectedColumn) return;
+            sortState = { col: selectedColumn, dir: direction };
+            renderTable();
+        }
+
+        function clearSorting() {
+            sortState = { col: null, dir: null };
+            renderTable();
+        }
+
+        // Header Icons Update
+        function updateHeaderIcons() {
+            Object.keys(colLabels).forEach(col => {
+                const iconElem = document.getElementById(`sort-icon-${col}`);
+                if (!iconElem) return;
+
+                let symbol = '';
+                if (sortState.col === col) {
+                    symbol = sortState.dir === 'asc' ? ' ▲' : ' ▼';
+                }
+                if (filterState[col] && (filterState[col].val || (filterState[col].selectedVals && filterState[col].selectedVals.length))) {
+                    symbol += ' 🔍';
+                }
+                iconElem.innerText = symbol;
+            });
+        }
+
+        // Open/Close Filter Modal
+        function toggleFilterModal() {
+            const modal = document.getElementById('filter-modal');
+            if (modal.classList.contains('hidden')) {
+                // Populate Modal Data
+                document.getElementById('modal-title').innerText = `Фільтр стовпця: "${colLabels[selectedColumn]}"`;
+                
+                // Existing condition values
+                const existing = filterState[selectedColumn] || {};
+                document.getElementById('filter-condition-op').value = existing.op || 'contains';
+                document.getElementById('filter-text-val').value = existing.val || '';
+
+                // Populate unique checkboxes for current column
+                const uniqueVals = [...new Set(students.map(s => {
+                    if (selectedColumn === 'club') return s.club ? "Так" : "Ні";
+                    return String(s[selectedColumn]);
+                }))].sort();
+
+                const listContainer = document.getElementById('filter-checkbox-list');
+                listContainer.innerHTML = '';
+                
+                uniqueVals.forEach(val => {
+                    const isChecked = existing.selectedVals ? existing.selectedVals.includes(val) : true;
+                    const itemDiv = document.createElement('label');
+                    itemDiv.className = 'flex items-center space-x-2 cursor-pointer hover:bg-slate-100 p-1 rounded';
+                    itemDiv.innerHTML = `
+                        <input type="checkbox" value="${val}" ${isChecked ? 'checked' : ''} class="filter-check-item rounded text-amber-600">
+                        <span>${val}</span>
+                    `;
+                    listContainer.appendChild(itemDiv);
+                });
+
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Apply Filter from Modal
+        function applyColumnFilter() {
+            const op = document.getElementById('filter-condition-op').value;
+            const textVal = document.getElementById('filter-text-val').value.trim();
+
+            const checkBoxes = document.querySelectorAll('.filter-check-item');
+            const selectedVals = [];
+            checkBoxes.forEach(cb => {
+                if (cb.checked) selectedVals.push(cb.value);
+            });
+
+            filterState[selectedColumn] = {
+                op: op,
+                val: textVal,
+                selectedVals: selectedVals
+            };
+
+            toggleFilterModal();
+            renderTable();
+        }
+
+        // Clear Specific Filter
+        function clearCurrentColumnFilter() {
+            delete filterState[selectedColumn];
+            toggleFilterModal();
+            renderTable();
+        }
+
+        // Reset All Filters
+        function resetAllFilters() {
+            filterState = {};
+            renderTable();
+        }
+
+        // Full Reset
+        function resetAll(resetQuests = false) {
+            filterState = {};
+            sortState = { col: null, dir: null };
+            selectedColumn = 'lastName';
+            students = [...initialStudentsData];
+
+            if (resetQuests) {
+                for (let k in completedTasks) completedTasks[k] = false;
+                updateTaskUI(1, false);
+                updateTaskUI(2, false);
+                updateTaskUI(3, false);
+                updateTaskUI(4, false);
+                updateTaskUI(5, false);
+            }
+
+            renderTable();
+        }
+
+        // Update Bottom Status Bar
+        function updateStatus(currentCount = 10) {
+            document.getElementById('status-record-count').innerText = `Записів: ${currentCount} з 10`;
+            
+            const isFilterActive = Object.keys(filterState).some(k => filterState[k]);
+            const filterBadge = document.getElementById('status-filter-active');
+            if (isFilterActive) {
+                filterBadge.classList.remove('hidden');
+            } else {
+                filterBadge.classList.add('hidden');
+            }
+
+            const sortBadge = document.getElementById('status-sort-active');
+            if (sortState.col) {
+                sortBadge.classList.remove('hidden');
+                sortBadge.innerText = `Сортування: ${colLabels[sortState.col]} (${sortState.dir === 'asc' ? 'А-Я / 0-9' : 'Я-А / 9-0'})`;
+            } else {
+                sortBadge.classList.add('hidden');
+            }
+        }
+
+        // Automatic Quest Checker
+        function evaluateQuests(currentFilteredData) {
+            // Task 1: Sorted by LastName ASC
+            if (sortState.col === 'lastName' && sortState.dir === 'asc') {
+                completeTask(1);
+            }
+
+            // Task 2: Filter Grade = 9
+            const isGrade9Filtered = currentFilteredData.length > 0 && currentFilteredData.every(s => s.grade === 9) && currentFilteredData.length === 4;
+            if (isGrade9Filtered) {
+                completeTask(2);
+            }
+
+            // Task 3: Filter Score > 9
+            const isScoreGt9 = currentFilteredData.length > 0 && currentFilteredData.every(s => s.score > 9.0) && currentFilteredData.length === 5;
+            if (isScoreGt9) {
+                completeTask(3);
+            }
+
+            // Task 4: Filter Club = true
+            const isClubTrue = currentFilteredData.length > 0 && currentFilteredData.every(s => s.club === true) && currentFilteredData.length === 6;
+            if (isClubTrue) {
+                completeTask(4);
+            }
+
+            // Task 5: Reset All Filters (Data count = 10)
+            const hasNoFilters = Object.keys(filterState).length === 0 || Object.values(filterState).every(f => !f.val && f.selectedVals.length === 10);
+            if (hasNoFilters && currentFilteredData.length === 10 && completedTasks[1] && completedTasks[2] && completedTasks[3] && completedTasks[4]) {
+                completeTask(5);
+            }
+
+            // Check if all tasks done
+            const doneCount = Object.values(completedTasks).filter(Boolean).length;
+            document.getElementById('progress-badge').innerText = `${doneCount} / 5`;
+            
+            if (doneCount === 5) {
+                setTimeout(() => {
+                    document.getElementById('win-modal').classList.remove('hidden');
+                }, 300);
+            }
+        }
+
+        function completeTask(taskNum) {
+            if (!completedTasks[taskNum]) {
+                completedTasks[taskNum] = true;
+                updateTaskUI(taskNum, true);
+            }
+        }
+
+        function updateTaskUI(taskNum, isDone) {
+            const card = document.getElementById(`task-card-${taskNum}`);
+            const badge = document.getElementById(`task-status-${taskNum}`);
+            
+            if (isDone) {
+                card.className = "p-3.5 border-2 border-emerald-400 rounded-xl bg-emerald-50 transition-all shadow-sm";
+                badge.className = "text-xs px-2 py-0.5 rounded bg-emerald-600 text-white font-bold";
+                badge.innerText = "✓ Виконано";
+            } else {
+                card.className = "p-3.5 border-2 border-slate-200 rounded-xl bg-slate-50 transition-all";
+                badge.className = "text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-semibold";
+                badge.innerText = "Не виконано";
+            }
+        }
+
+        function closeWinModal() {
+            document.getElementById('win-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
