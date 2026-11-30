@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 12. Фінансові розрахунки. Види депозитів — Інтерактивний тренажер</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Базові стилі та шрифт Inter для світлого освітнього інтерфейсу */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Кастомні повзунки для зручної роботи мишею та дотиком */
+    input[type="range"].trainer-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    input[type="range"].trainer-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].trainer-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+      background: #1d4ed8;
+    }
+
+    input[type="range"].trainer-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+    }
+
+    .arg-token {
+      transition: all 0.15s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  <!-- Верхня навігаційна панель -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Іконка фінансового графіка -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+              10 клас • Інформатика • Урок 12
+            </span>
+            <span class="text-xs text-slate-500">Розділ 2 § 2.4</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+            Фінансові розрахунки. Види депозитів
+          </h1>
+        </div>
+      </div>
+
+      <!-- Вкладки навігації -->
+      <nav aria-label="Основні розділи тренажера" class="flex flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+        <button
+          id="tab-btn-simulator"
+          onclick="switchTab('simulator')"
+          class="tab-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-blue-700 shadow-sm"
+        >
+          <span>1. Пояснення та симулятор</span>
+        </button>
+        <button
+          id="tab-btn-formulas"
+          onclick="switchTab('formulas')"
+          class="tab-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900"
+        >
+          <span>2. Формули Excel (UA / EN)</span>
+        </button>
+        <button
+          id="tab-btn-quiz"
+          onclick="switchTab('quiz')"
+          class="tab-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900"
+        >
+          <span>3. Перевірка знань</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+    <!-- =====================================================================
+         ВКЛАДКА 1: ПОЯСНЕННЯ ТА СИМУЛЯТОР
+         ===================================================================== -->
+    <section id="tab-panel-simulator" class="space-y-6">
+      <!-- Перемикач 3 видів депозитів із презентації -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              Оберіть вид депозиту для пояснення та моделювання
+            </h2>
+            <p class="text-sm text-slate-600">
+              Натисніть на картку, щоб переглянути умови, формули з презентації та налаштувати параметри в симуляторі.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <button
+            id="mode-card-simple"
+            onclick="selectDepositMode('simple')"
+            class="deposit-mode-card text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition cursor-pointer"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wide text-blue-700">Вид 1</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-medium">Без капіталізації</span>
+            </div>
+            <div class="font-bold text-slate-900 text-sm sm:text-base">
+              Нарахування відсотків у кінці строку
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Відсотки нараховуються на початкову суму; для коротких термінів (наприклад, 3 міс. = 1/4 року) береться відповідна частка.
+            </p>
+          </button>
+
+          <button
+            id="mode-card-cap"
+            onclick="selectDepositMode('capitalization')"
+            class="deposit-mode-card text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition cursor-pointer"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wide text-emerald-700">Вид 2</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-medium">Капіталізація</span>
+            </div>
+            <div class="font-bold text-slate-900 text-sm sm:text-base">
+              Депозит з щомісячною капіталізацією
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Щомісяця відсотки додаються до суми вкладу; у формулах Excel використовується функція <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">EFFECT</code>.
+            </p>
+          </button>
+
+          <button
+            id="mode-card-topup"
+            onclick="selectDepositMode('topup')"
+            class="deposit-mode-card text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition cursor-pointer"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wide text-amber-700">Вид 3</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-medium">З поповненням</span>
+            </div>
+            <div class="font-bold text-slate-900 text-sm sm:text-base">
+              Депозит з періодичним поповненням
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Регулярні внески через заданий період; для розрахунку застосовується функція <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">FV</code> (<code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">БС</code>).
+            </p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Пояснювальний блок обраного виду депозиту -->
+      <div id="deposit-explanation-box" class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <!-- Вміст динамічно оновлюється через JavaScript -->
+      </div>
+
+      <!-- Живий інтерактивний симулятор + графік росту -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Панель параметрів симулятора -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Симулятор розрахунків</h3>
+            <button
+              onclick="loadPresentationExample()"
+              class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+            >
+              Приклад з уроку
+            </button>
+          </div>
+
+          <!-- Початкова сума (x) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="sim-principal-num" class="font-medium text-slate-700">Початкова сума (x), грн</label>
+              <input
+                id="sim-principal-num"
+                type="number"
+                min="100"
+                max="500000"
+                step="100"
+                value="5000"
+                oninput="syncFromNumber('principal')"
+                class="w-28 px-2.5 py-1.5 text-right font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+            <input
+              id="sim-principal-range"
+              type="range"
+              min="500"
+              max="100000"
+              step="500"
+              value="5000"
+              oninput="syncFromRange('principal')"
+              class="w-full trainer-slider"
+            />
+          </div>
+
+          <!-- Річна відсоткова ставка (p) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="sim-rate-num" class="font-medium text-slate-700">Річна ставка (p), %</label>
+              <input
+                id="sim-rate-num"
+                type="number"
+                min="1"
+                max="50"
+                step="0.5"
+                value="8"
+                oninput="syncFromNumber('rate')"
+                class="w-28 px-2.5 py-1.5 text-right font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+            <input
+              id="sim-rate-range"
+              type="range"
+              min="1"
+              max="35"
+              step="0.5"
+              value="8"
+              oninput="syncFromRange('rate')"
+              class="w-full trainer-slider"
+            />
+          </div>
+
+          <!-- Термін депозиту -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-sm">
+              <label for="sim-term-num" class="font-medium text-slate-700">Термін депозиту</label>
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="sim-term-num"
+                  type="number"
+                  min="1"
+                  max="120"
+                  step="1"
+                  value="36"
+                  oninput="syncFromNumber('term')"
+                  class="w-20 px-2.5 py-1.5 text-right font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none"
+                />
+                <select
+                  id="sim-term-unit"
+                  onchange="handleTermUnitChange()"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium text-slate-700 focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="months" selected>міс.</option>
+                  <option value="years">років</option>
+                </select>
+              </div>
+            </div>
+            <input
+              id="sim-term-range"
+              type="range"
+              min="1"
+              max="60"
+              step="1"
+              value="36"
+              oninput="syncFromRange('term')"
+              class="w-full trainer-slider"
+            />
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button onclick="setQuickMonths(3)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 transition cursor-pointer">
+                3 міс. (1/4 року)
+              </button>
+              <button onclick="setQuickMonths(12)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 transition cursor-pointer">
+                12 міс. (1 рік)
+              </button>
+              <button onclick="setQuickMonths(36)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 transition cursor-pointer">
+                36 міс. (3 роки)
+              </button>
+            </div>
+          </div>
+
+          <!-- Щомісячне поповнення (активне для депозиту з поповненням) -->
+          <div id="sim-topup-wrapper" class="space-y-2 pt-1 border-t border-slate-100">
+            <div class="flex items-center justify-between text-sm">
+              <label for="sim-topup-num" class="font-medium text-slate-700">Щомісячне поповнення, грн</label>
+              <input
+                id="sim-topup-num"
+                type="number"
+                min="0"
+                max="100000"
+                step="100"
+                value="1000"
+                oninput="syncFromNumber('topup')"
+                class="w-28 px-2.5 py-1.5 text-right font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+            <input
+              id="sim-topup-range"
+              type="range"
+              min="0"
+              max="20000"
+              step="100"
+              value="1000"
+              oninput="syncFromRange('topup')"
+              class="w-full trainer-slider"
+            />
+          </div>
+        </div>
+
+        <!-- Результати та графік зростання -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-6">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-4">
+              Підсумкові значення та динаміка зростання
+            </h3>
+
+            <!-- Три ключові метрики -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6">
+              <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100">
+                <div class="text-xs font-medium text-blue-700">Сума до отримання</div>
+                <div id="res-final-sum" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                  46 886,74 грн
+                </div>
+                <div id="res-period-label" class="text-xs text-slate-500 mt-1">За 36 міс. (3 роки)</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                <div class="text-xs font-medium text-emerald-700">Чистий прибуток</div>
+                <div id="res-profit" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">
+                  5 886,74 грн
+                </div>
+                <div class="text-xs text-slate-500 mt-1">Нараховані відсотки</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-medium text-slate-600">Усього внесено коштів</div>
+                <div id="res-invested" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                  41 000,00 грн
+                </div>
+                <div id="res-invested-note" class="text-xs text-slate-500 mt-1">5000 + 1000×36</div>
+              </div>
+            </div>
+
+            <!-- Наочна схема / SVG графік зростання -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  Графік зміни суми депозиту
+                </span>
+                <div class="flex items-center gap-4 text-xs">
+                  <span class="inline-flex items-center gap-1.5 text-slate-700">
+                    <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
+                    Сума з відсотками
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 text-slate-500">
+                    <span class="w-3 h-3 rounded-full bg-slate-400 inline-block"></span>
+                    Власні внески
+                  </span>
+                </div>
+              </div>
+
+              <div class="w-full overflow-x-auto">
+                <svg id="growth-chart" viewBox="0 0 600 220" class="w-full h-52 min-w-[340px]">
+                  <!-- Графік малюється динамічно через JS -->
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Пояснення формули для поточних значень -->
+          <div id="sim-formula-trace" class="p-4 rounded-2xl bg-slate-900 text-slate-100 text-xs sm:text-sm font-mono overflow-x-auto">
+            <!-- Формула з підставленими значеннями -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ВКЛАДКА 2: ФОРМУЛИ EXCEL (UA / EN)
+         ===================================================================== -->
+    <section id="tab-panel-formulas" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+          Фінансові формули та функції в Excel (UA / EN)
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Наведіть курсор або натисніть на аргумент у формулі, щоб побачити його призначення та особливості запису в табличному процесорі.
+        </p>
+
+        <!-- Спливаюча підказка для активного аргументу -->
+        <div id="arg-inspector" class="mt-4 p-4 rounded-2xl bg-blue-50 border border-blue-200 text-sm text-slate-800">
+          <span class="font-semibold text-blue-800">Підказка до аргументу:</span>
+          <span>Натисніть або наведіть на виділений аргумент у будь-якій формулі нижче.</span>
+        </div>
+      </div>
+
+      <!-- Картки формул -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Формула 1: Щорічна капіталізація та відсотковий формат -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-base">1. Щорічна капіталізація без ділення на 100</h3>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">Формат %</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-sm sm:text-base flex flex-wrap items-center gap-1">
+            <span>=</span>
+            <button onclick="inspectArg('C3', 'Початкова сума вкладу (наприклад, 2000 грн у клітинці C3).')" onmouseover="inspectArg('C3', 'Початкова сума вкладу (наприклад, 2000 грн у клітинці C3).')" class="arg-token px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 font-semibold cursor-pointer hover:bg-amber-200">C3</button>
+            <span>*(1+</span>
+            <button onclick="inspectArg('B3', 'Річна відсоткова ставка у відсотковому форматі (наприклад, 12% у клітинці B3). Excel автоматично ділить значення на 100!')" onmouseover="inspectArg('B3', 'Річна відсоткова ставка у відсотковому форматі (наприклад, 12% у клітинці B3). Excel автоматично ділить значення на 100!')" class="arg-token px-1.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 font-semibold cursor-pointer hover:bg-blue-200">B3</button>
+            <span>)^</span>
+            <button onclick="inspectArg('D3', 'Кількість років зберігання коштів (наприклад, 5 років у клітинці D3).')" onmouseover="inspectArg('D3', 'Кількість років зберігання коштів (наприклад, 5 років у клітинці D3).')" class="arg-token px-1.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-semibold cursor-pointer hover:bg-emerald-200">D3</button>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">
+            <strong>Чому немає ділення на 100?</strong> У клітинці з відсотками встановлено <em>відсотковий формат</em> (наприклад, <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">12%</code>), тому Excel автоматично сприймає її значення як <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">0,12</code>. Для <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">2000 грн</code> під <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">12%</code> на <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">5 років</code> кінцева сума становить <strong>3524,68 грн</strong>.
+          </p>
+        </div>
+
+        <!-- Формула 2: EFFECT / ЕФЕКТ -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-base">2. Щомісячна капіталізація з функцією EFFECT</h3>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-mono font-semibold">EFFECT / ЕФЕКТ</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-sm sm:text-base flex flex-wrap items-center gap-1">
+            <span>=</span>
+            <button onclick="inspectArg('D4', 'Вкладені кошти на початку строку (наприклад, 2000 грн у клітинці D4).')" onmouseover="inspectArg('D4', 'Вкладені кошти на початку строку (наприклад, 2000 грн у клітинці D4).')" class="arg-token px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 font-semibold cursor-pointer hover:bg-amber-200">D4</button>
+            <span>*(1+EFFECT(</span>
+            <button onclick="inspectArg('C4 (річна_ставка)', 'Номінальна річна відсоткова ставка (наприклад, 12% у клітинці C4).')" onmouseover="inspectArg('C4 (річна_ставка)', 'Номінальна річна відсоткова ставка (наприклад, 12% у клітинці C4).')" class="arg-token px-1.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 font-semibold cursor-pointer hover:bg-blue-200">C4</button>
+            <span>;</span>
+            <button onclick="inspectArg('12 (кількість_періодів)', 'Кількість періодів капіталізації на рік (12 — при щомісячній капіталізації).')" onmouseover="inspectArg('12 (кількість_періодів)', 'Кількість періодів капіталізації на рік (12 — при щомісячній капіталізації).')" class="arg-token px-1.5 py-0.5 rounded-lg bg-purple-100 text-purple-900 font-semibold cursor-pointer hover:bg-purple-200">12</button>
+            <span>))^</span>
+            <button onclick="inspectArg('E4', 'Кількість років (наприклад, 5 років у клітинці E4).')" onmouseover="inspectArg('E4', 'Кількість років (наприклад, 5 років у клітинці E4).')" class="arg-token px-1.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-semibold cursor-pointer hover:bg-emerald-200">E4</button>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Функція <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">EFFECT(річна_ставка; кількість_періодів)</code> (в українській локалізації — <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">ЕФЕКТ</code>) обчислює ефективну річну ставку з урахуванням капіталізації. Для <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">2000 грн</code> під <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">12%</code> на <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">5 років</code> результат становить <strong>3633,39 грн</strong>.
+          </p>
+        </div>
+
+        <!-- Формула 3: FV / БС з поповненням -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-base">3. Депозит із періодичним поповненням — функція FV (БС)</h3>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 font-mono font-semibold">FV / БС (Майбутня вартість)</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-sm sm:text-base flex flex-wrap items-center gap-1">
+            <span>=FV(</span>
+            <button onclick="inspectArg('ставка за період (B3/12)', 'Відсоткова ставка за один період поповнення: річну ставку B3 ділимо на 12 місяців.')" onmouseover="inspectArg('ставка за період (B3/12)', 'Відсоткова ставка за один період поповнення: річну ставку B3 ділимо на 12 місяців.')" class="arg-token px-1.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 font-semibold cursor-pointer hover:bg-blue-200">B3/12</button>
+            <span>;</span>
+            <button onclick="inspectArg('кількість_періодів (E3*12)', 'Загальна кількість періодів поповнення (кількість років E3 помножити на 12 місяців).')" onmouseover="inspectArg('кількість_періодів (E3*12)', 'Загальна кількість періодів поповнення (кількість років E3 помножити на 12 місяців).')" class="arg-token px-1.5 py-0.5 rounded-lg bg-purple-100 text-purple-900 font-semibold cursor-pointer hover:bg-purple-200">E3*12</button>
+            <span>;</span>
+            <button onclick="inspectArg('внески_за_період (-D3)', 'Постійна сума щомісячного поповнення зі знаком мінус, бо вкладник віддає гроші в банк.')" onmouseover="inspectArg('внески_за_період (-D3)', 'Постійна сума щомісячного поповнення зі знаком мінус, бо вкладник віддає гроші в банк.')" class="arg-token px-1.5 py-0.5 rounded-lg bg-rose-100 text-rose-900 font-semibold cursor-pointer hover:bg-rose-200">-D3</button>
+            <span>;</span>
+            <button onclick="inspectArg('початковий_внесок (-C3)', 'Початкова сума депозиту зі знаком мінус, оскільки кошти вкладаються на рахунок.')" onmouseover="inspectArg('початковий_внесок (-C3)', 'Початкова сума депозиту зі знаком мінус, оскільки кошти вкладаються на рахунок.')" class="arg-token px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 font-semibold cursor-pointer hover:bg-amber-200">-C3</button>
+            <span>)</span>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">
+            У прикладі з презентації (<code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">5000 грн</code> початковий внесок, <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">8%</code> річних, поповнення <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">1000 грн</code> щомісяця протягом <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">3 років</code>) формула <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">=FV(8%/12;36;-1000;-5000)</code> дає <strong>46 886,74 грн</strong>. Вкладник вносить <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">41 000 грн</code> і отримує <strong>5 886,74 грн</strong> прибутку.
+          </p>
+        </div>
+      </div>
+
+      <!-- Таблиця порівняння із «Заготовки10 клас Урок 12.xlsx»: 2000 грн під 9% на 1, 2, 3 роки -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">
+            Порівняння депозитів у «Заготовці»: 2000 грн під 9% річних на 1, 2 та 3 роки
+          </h3>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Зіставлення вкладу без капіталізації (прості відсотки в кінці строку) та вкладу зі щомісячною капіталізацією.
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-700">
+                <th class="py-3 px-4 font-semibold rounded-tl-xl">Термін</th>
+                <th class="py-3 px-4 font-semibold">Без капіталізації (сума)</th>
+                <th class="py-3 px-4 font-semibold">Без капіталізації (прибуток)</th>
+                <th class="py-3 px-4 font-semibold">Щомісячна капіталізація (сума)</th>
+                <th class="py-3 px-4 font-semibold">Щомісячна капіталізація (прибуток)</th>
+                <th class="py-3 px-4 font-semibold rounded-tr-xl">Перевага капіталізації</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body" class="divide-y divide-slate-100">
+              <!-- Рядки формуються автоматично -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ВКЛАДКА 3: ПЕРЕВІРКА ЗНАНЬ
+         ===================================================================== -->
+    <section id="tab-panel-quiz" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+            Перевірка знань за матеріалами Уроку 12
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Дайте відповіді на запитання про види депозитів, формули в Excel та правила оформлення розрахунків.
+          </p>
+        </div>
+
+        <div id="quiz-score-badge" class="hidden px-4 py-2.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 font-bold text-base shrink-0">
+          Результат: <span id="quiz-score-text">0 з 6</span>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-4">
+        <!-- Запитання генеруються через JavaScript -->
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <button
+          onclick="checkQuiz()"
+          class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+        >
+          Перевірити відповіді
+        </button>
+        <button
+          onclick="resetQuiz()"
+          class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition cursor-pointer"
+        >
+          Скинути тест
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // СТАН ДОДАТКУ ТА ДАНИХ
+    // =========================================================================
+    const state = {
+      activeTab: 'simulator',
+      depositMode: 'simple', // 'simple' | 'capitalization' | 'topup'
+      principal: 5000,
+      rate: 8,
+      termMonths: 36,
+      termUnit: 'months', // 'months' | 'years'
+      topup: 1000
+    };
+
+    const depositExplanations = {
+      simple: {
+        badge: 'Депозит з нарахуванням відсотків у кінці строку (без капіталізації)',
+        title: 'Як працює депозит без капіталізації',
+        text: 'Відсотки нараховуються лише на початкову суму вкладу (x) і виплачуються в кінці строку. Якщо вклад оформлено на 1 рік під p% річних, вкладник отримає x + x·p/100 = x·(1 + p/100) грн. Для коротших термінів береться відповідна частина року: наприклад, 3 місяці — це 1/4 року, тому прибуток за 3 місяці становить x·(p/100)/4 грн.',
+        formulaLabel: 'Формули з презентації:',
+        formulas: [
+          '1 рік: x * (1 + p / 100)',
+          '3 місяці (1/4 року), прибуток: x * (p / 100) / 4'
+        ]
+      },
+      capitalization: {
+        badge: 'Депозит з капіталізацією відсотків (складний відсоток)',
+        title: 'Як працює щомісячна капіталізація',
+        text: 'Нараховані відсотки щомісяця додаються до поточної суми вкладу. Через це кожного наступного місяця відсотки нараховуються вже на більшу суму. За k місяців під p% річних вкладник отримає x·(1 + (p/100)/12)^k грн. В Excel для річного ефекту використовують функцію EFFECT(річна_ставка; кількість_періодів) та формулу =D4*(1+EFFECT(C4;12))^E4.',
+        formulaLabel: 'Формули з презентації та Excel:',
+        formulas: [
+          'На k місяців: x * (1 + (p / 100) / 12)^k',
+          'Excel (річний ефект): =D4*(1+EFFECT(C4;12))^E4'
+        ]
+      },
+      topup: {
+        badge: 'Депозит з періодичним поповненням (функція FV / БС)',
+        title: 'Як працює депозит з регулярними внесками',
+        text: 'Вкладник не лише кладе початкову суму, а й регулярно поповнює рахунок однаковою сумою через кожний заданий період. В Excel застосовується функція FV(ставка; кількість_періодів; внески_за_період; початковий_внесок) [укр. БС]. Початковий внесок і поповнення задаються від’ємними числами, бо вкладник тимчасово віддає свої гроші банку. Приклад: 5000 грн, 8% річних, поповнення 1000 грн/міс. на 3 роки (36 міс.) = 46 886,74 грн.',
+        formulaLabel: 'Приклад з презентації:',
+        formulas: [
+          '=FV(8%/12; 36; -1000; -5000) = 46 886,74 грн',
+          'Внесено: 5000 + 1000*36 = 41 000 грн • Прибуток: 5 886,74 грн'
+        ]
+      }
+    };
+
+    const quizQuestions = [
+      {
+        id: 'q1',
+        question: '1. Чим відрізняється депозит з капіталізацією від депозиту без капіталізації?',
+        options: [
+          'При капіталізації нараховані відсотки додаються до суми вкладу, і наступного разу відсотки нараховуються на більшу суму',
+          'При капіталізації відсотки нараховуються лише один раз у кінці всього терміну',
+          'Депозит без капіталізації можливий лише на термін понад 5 років'
+        ],
+        correctIndex: 0,
+        explanation: 'За капіталізації отриманий прибуток приєднується до вкладу, що збільшує базу нарахування відсотків у наступних періодах.'
+      },
+      {
+        id: 'q2',
+        question: '2. За якою формулою обчислюється сума коштів через 1 рік при вкладі x грн під p% річних без капіталізації?',
+        options: [
+          'x * (1 + (p/100)/12)^12',
+          'x * (1 + p/100)',
+          'x * (p/100) / 4'
+        ],
+        correctIndex: 1,
+        explanation: 'Без капіталізації за 1 рік додається річний прибуток x * p/100, тому підсумкова сума дорівнює x * (1 + p/100).'
+      },
+      {
+        id: 'q3',
+        question: '3. Який загальний вигляд має фінансова функція EFFECT в Excel і для чого вона використовується?',
+        options: [
+          'EFFECT(річна_ставка; кількість_періодів) — для визначення ефективної річної ставки при капіталізації',
+          'EFFECT(сума; термін; внесок) — для підрахунку податку на дохід з депозиту',
+          'EFFECT(початок; кінець) — для переведення гривень у валюту'
+        ],
+        correctIndex: 0,
+        explanation: 'Функція EFFECT(річна_ставка; кількість_періодів) обчислює фактичну річну ставку з урахуванням кількості періодів капіталізації на рік.'
+      },
+      {
+        id: 'q4',
+        question: '4. Чому у функції FV (БС) значення початкового внеску та щомісячного поповнення записують зі знаком «мінус»?',
+        options: [
+          'Тому що ставка відсотків у банку завжди від’ємна',
+          'Тому що вкладник тимчасово віддає (вкладає) свої кошти зі свого гаманця на рахунок банку',
+          'Тому що Excel не приймає додатні числа у фінансових функціях'
+        ],
+        correctIndex: 1,
+        explanation: 'У фінансових функціях Excel грошові кошти, які вкладник сплачує / вкладає, позначаються від’ємним числом.'
+      },
+      {
+        id: 'q5',
+        question: '5. Чому у формулі =C3*(1+B3)^D3 із презентації відсутнє ділення відсоткової ставки на 100?',
+        options: [
+          'Бо відсотки в Excel ніколи не переводяться в десяткові дроби',
+          'Бо в клітинці B3 встановлено відсотковий формат, який автоматично ділить число на 100',
+          'Бо формула призначена лише для 1 місяця'
+        ],
+        correctIndex: 1,
+        explanation: 'Якщо клітинка має відсотковий формат (наприклад, 12%), Excel автоматично трактує значення як 0,12.'
+      },
+      {
+        id: 'q6',
+        question: '6. Яку суму отримає вкладник через 3 роки за умовами прикладу з презентації (5000 грн, 8% річних, поповнення 1000 грн щомісяця)?',
+        options: [
+          '41 000,00 грн',
+          '46 886,74 грн',
+          '5 886,74 грн'
+        ],
+        correctIndex: 1,
+        explanation: 'Формула =FV(8%/12;36;-1000;-5000) дає 46 886,74 грн (з них 41 000 грн — власні внески та 5 886,74 грн — прибуток).'
+      }
+    ];
+
+    // =========================================================================
+    // НАВІГАЦІЯ ТА ВИБІР ВИДУ ДЕПОЗИТУ
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      const tabs = ['simulator', 'formulas', 'quiz'];
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className =
+            'tab-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-blue-700 shadow-sm cursor-pointer';
+        } else {
+          panel.classList.add('hidden');
+          btn.className =
+            'tab-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
+        }
+      });
+    }
+
+    function selectDepositMode(mode) {
+      state.depositMode = mode;
+
+      const modes = ['simple', 'capitalization', 'topup'];
+      modes.forEach((m) => {
+        const card = document.getElementById(`mode-card-${m}`);
+        if (m === mode) {
+          card.className =
+            'deposit-mode-card text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition cursor-pointer';
+        } else {
+          card.className =
+            'deposit-mode-card text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition cursor-pointer';
+        }
+      });
+
+      // Показуємо поле щомісячного поповнення лише для відповідного режиму
+      const topupWrapper = document.getElementById('sim-topup-wrapper');
+      if (mode === 'topup') {
+        topupWrapper.classList.remove('opacity-50');
+        document.getElementById('sim-topup-num').disabled = false;
+        document.getElementById('sim-topup-range').disabled = false;
+        if (state.topup === 0) {
+          state.topup = 1000;
+          document.getElementById('sim-topup-num').value = 1000;
+          document.getElementById('sim-topup-range').value = 1000;
+        }
+      } else {
+        topupWrapper.classList.add('opacity-50');
+        document.getElementById('sim-topup-num').disabled = true;
+        document.getElementById('sim-topup-range').disabled = true;
+      }
+
+      renderExplanationBox();
+      recalculateSimulator();
+    }
+
+    function renderExplanationBox() {
+      const info = depositExplanations[state.depositMode];
+      const box = document.getElementById('deposit-explanation-box');
+
+      const formulaBadges = info.formulas
+        .map(
+          (f) =>
+            `<div class="px-3.5 py-2 rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs sm:text-sm">${escapeHtml(f)}</div>`
+        )
+        .join('');
+
+      box.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+              ${escapeHtml(info.badge)}
+            </span>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">${escapeHtml(info.title)}</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${info.text}</p>
+          </div>
+          <div class="lg:w-96 space-y-2 shrink-0">
+            <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">${escapeHtml(info.formulaLabel)}</div>
+            <div class="space-y-2">${formulaBadges}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // СИНХРОНІЗАЦІЯ ПАРАМЕТРІВ ТА РОЗРАХУНКИ СИМУЛЯТОРА
+    // =========================================================================
+    function syncFromRange(field) {
+      if (field === 'principal') {
+        const val = Number(document.getElementById('sim-principal-range').value);
+        state.principal = val;
+        document.getElementById('sim-principal-num').value = val;
+      } else if (field === 'rate') {
+        const val = Number(document.getElementById('sim-rate-range').value);
+        state.rate = val;
+        document.getElementById('sim-rate-num').value = val;
+      } else if (field === 'term') {
+        const rawVal = Number(document.getElementById('sim-term-range').value);
+        state.termMonths = state.termUnit === 'years' ? rawVal * 12 : rawVal;
+        document.getElementById('sim-term-num').value = rawVal;
+      } else if (field === 'topup') {
+        const val = Number(document.getElementById('sim-topup-range').value);
+        state.topup = val;
+        document.getElementById('sim-topup-num').value = val;
+      }
+      recalculateSimulator();
+    }
+
+    function syncFromNumber(field) {
+      if (field === 'principal') {
+        let val = Number(document.getElementById('sim-principal-num').value);
+        if (isNaN(val) || val < 0) val = 0;
+        state.principal = val;
+        document.getElementById('sim-principal-range').value = Math.min(100000, val);
+      } else if (field === 'rate') {
+        let val = Number(document.getElementById('sim-rate-num').value);
+        if (isNaN(val) || val < 0) val = 0;
+        state.rate = val;
+        document.getElementById('sim-rate-range').value = Math.min(35, val);
+      } else if (field === 'term') {
+        let rawVal = Number(document.getElementById('sim-term-num').value);
+        if (isNaN(rawVal) || rawVal < 1) rawVal = 1;
+        state.termMonths = state.termUnit === 'years' ? rawVal * 12 : rawVal;
+        document.getElementById('sim-term-range').value = Math.min(60, rawVal);
+      } else if (field === 'topup') {
+        let val = Number(document.getElementById('sim-topup-num').value);
+        if (isNaN(val) || val < 0) val = 0;
+        state.topup = val;
+        document.getElementById('sim-topup-range').value = Math.min(20000, val);
+      }
+      recalculateSimulator();
+    }
+
+    function handleTermUnitChange() {
+      const unit = document.getElementById('sim-term-unit').value;
+      state.termUnit = unit;
+      const termNumInput = document.getElementById('sim-term-num');
+      const termRangeInput = document.getElementById('sim-term-range');
+
+      if (unit === 'years') {
+        const years = Math.max(1, Math.round(state.termMonths / 12));
+        state.termMonths = years * 12;
+        termNumInput.value = years;
+        termRangeInput.min = 1;
+        termRangeInput.max = 15;
+        termRangeInput.value = Math.min(15, years);
+      } else {
+        termNumInput.value = state.termMonths;
+        termRangeInput.min = 1;
+        termRangeInput.max = 60;
+        termRangeInput.value = Math.min(60, state.termMonths);
+      }
+      recalculateSimulator();
+    }
+
+    function setQuickMonths(months) {
+      state.termUnit = 'months';
+      state.termMonths = months;
+      document.getElementById('sim-term-unit').value = 'months';
+      document.getElementById('sim-term-num').value = months;
+      document.getElementById('sim-term-range').min = 1;
+      document.getElementById('sim-term-range').max = 60;
+      document.getElementById('sim-term-range').value = Math.min(60, months);
+      recalculateSimulator();
+    }
+
+    function loadPresentationExample() {
+      if (state.depositMode === 'topup') {
+        state.principal = 5000;
+        state.rate = 8;
+        state.termMonths = 36;
+        state.topup = 1000;
+      } else if (state.depositMode === 'capitalization') {
+        state.principal = 25000;
+        state.rate = 11;
+        state.termMonths = 12;
+        state.topup = 0;
+      } else {
+        state.principal = 2000;
+        state.rate = 12;
+        state.termMonths = 12;
+        state.topup = 0;
+      }
+
+      state.termUnit = 'months';
+      document.getElementById('sim-principal-num').value = state.principal;
+      document.getElementById('sim-principal-range').value = Math.min(100000, state.principal);
+      document.getElementById('sim-rate-num').value = state.rate;
+      document.getElementById('sim-rate-range').value = Math.min(35, state.rate);
+      document.getElementById('sim-term-unit').value = 'months';
+      document.getElementById('sim-term-num').value = state.termMonths;
+      document.getElementById('sim-term-range').min = 1;
+      document.getElementById('sim-term-range').max = 60;
+      document.getElementById('sim-term-range').value = Math.min(60, state.termMonths);
+      document.getElementById('sim-topup-num').value = state.topup;
+      document.getElementById('sim-topup-range').value = Math.min(20000, state.topup);
+
+      recalculateSimulator();
+    }
+
+    /**
+     * Обчислює суму депозиту на довільний місяць m (0..totalMonths)
+     */
+    function calculateAtMonth(m) {
+      const x = state.principal;
+      const rAnnual = state.rate / 100;
+      const rMonthly = rAnnual / 12;
+
+      if (state.depositMode === 'simple') {
+        // Прості відсотки: прибуток пропорційний частці року (m / 12)
+        const invested = x;
+        const total = x + x * rAnnual * (m / 12);
+        return { total, invested };
+      }
+
+      if (state.depositMode === 'capitalization') {
+        // Щомісячна капіталізація: x * (1 + r/12)^m
+        const invested = x;
+        const total = x * Math.pow(1 + rMonthly, m);
+        return { total, invested };
+      }
+
+      // Депозит з періодичним щомісячним поповненням (як у функції FV з презентації)
+      const pmt = state.topup;
+      const invested = x + pmt * m;
+      let total = x;
+      for (let i = 1; i <= m; i++) {
+        total = total * (1 + rMonthly) + pmt;
+      }
+      return { total, invested };
+    }
+
+    function recalculateSimulator() {
+      const m = state.termMonths;
+      const current = calculateAtMonth(m);
+      const profit = current.total - current.invested;
+
+      document.getElementById('res-final-sum').textContent = formatUAH(current.total);
+      document.getElementById('res-profit').textContent = formatUAH(profit);
+      document.getElementById('res-invested').textContent = formatUAH(current.invested);
+
+      const yearsExact = (m / 12).toFixed(2).replace('.', ',');
+      document.getElementById('res-period-label').textContent = `За ${m} міс. (${yearsExact} р.)`;
+
+      if (state.depositMode === 'topup') {
+        document.getElementById('res-invested-note').textContent = `${state.principal} + ${state.topup}×${m}`;
+      } else {
+        document.getElementById('res-invested-note').textContent = 'Початковий внесок';
+      }
+
+      // Оновлення підстановки у формулу
+      const traceEl = document.getElementById('sim-formula-trace');
+      const p = state.rate;
+      const x = state.principal;
+      if (state.depositMode === 'simple') {
+        traceEl.textContent = `Розрахунок: ${x} * (1 + (${p}/100) * (${m}/12)) = ${current.total.toFixed(2).replace('.', ',')} грн`;
+      } else if (state.depositMode === 'capitalization') {
+        traceEl.textContent = `Розрахунок: ${x} * (1 + (${p}/100)/12)^${m} = ${current.total.toFixed(2).replace('.', ',')} грн`;
+      } else {
+        traceEl.textContent = `Excel FV: =FV(${p}%/12; ${m}; -${state.topup}; -${x}) → ${current.total.toFixed(2).replace('.', ',')} грн`;
+      }
+
+      renderGrowthChart(m);
+    }
+
+    function renderGrowthChart(totalMonths) {
+      const svg = document.getElementById('growth-chart');
+      const pointsCount = Math.min(12, Math.max(2, totalMonths));
+      const steps = [];
+
+      for (let i = 0; i <= pointsCount; i++) {
+        const monthIndex = Math.round((i / pointsCount) * totalMonths);
+        const val = calculateAtMonth(monthIndex);
+        steps.push({
+          label: monthIndex === 0 ? '0 міс.' : `${monthIndex}м`,
+          total: val.total,
+          invested: val.invested
+        });
+      }
+
+      const maxVal = Math.max(...steps.map((s) => s.total), 100);
+      const width = 600;
+      const height = 220;
+      const padLeft = 56;
+      const padRight = 20;
+      const padTop = 18;
+      const padBottom = 34;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const getX = (idx) => padLeft + (idx / (steps.length - 1)) * plotW;
+      const getY = (val) => padTop + plotH - (val / maxVal) * plotH;
+
+      let gridLines = '';
+      for (let g = 0; g <= 4; g++) {
+        const yVal = (maxVal / 4) * g;
+        const yPos = getY(yVal);
+        gridLines += `
+          <line x1="${padLeft}" y1="${yPos}" x2="${width - padRight}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="4 4" />
+          <text x="${padLeft - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#64748b">${Math.round(yVal)}</text>
+        `;
+      }
+
+      const totalCoords = steps.map((s, i) => `${getX(i)},${getY(s.total)}`).join(' ');
+      const investedCoords = steps.map((s, i) => `${getX(i)},${getY(s.invested)}`).join(' ');
+
+      const areaPath = `M ${getX(0)},${getY(steps[0].total)} ` +
+        steps.map((s, i) => `L ${getX(i)},${getY(s.total)}`).join(' ') +
+        ` L ${getX(steps.length - 1)},${padTop + plotH} L ${getX(0)},${padTop + plotH} Z`;
+
+      const xLabels = steps
+        .map(
+          (s, i) =>
+            `<text x="${getX(i)}" y="${height - 10}" text-anchor="middle" font-size="10" fill="#475569">${s.label}</text>`
+        )
+        .join('');
+
+      const dots = steps
+        .map(
+          (s, i) =>
+            `<circle cx="${getX(i)}" cy="${getY(s.total)}" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />`
+        )
+        .join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="depAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        <path d="${areaPath}" fill="url(#depAreaGrad)" />
+        <polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 3" points="${investedCoords}" />
+        <polyline fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${totalCoords}" />
+        ${dots}
+        ${xLabels}
+      `;
+    }
+
+    // =========================================================================
+    // ВКЛАДКА 2: ФОРМУЛИ EXCEL ТА ПОРІВНЯЛЬНА ТАБЛИЦЯ
+    // =========================================================================
+    function inspectArg(argName, description) {
+      const inspector = document.getElementById('arg-inspector');
+      inspector.innerHTML = `
+        <span class="font-semibold text-blue-800">Аргумент <code class="font-mono bg-blue-100 px-1.5 py-0.5 rounded">${escapeHtml(argName)}</code>:</span>
+        <span class="ml-1">${escapeHtml(description)}</span>
+      `;
+    }
+
+    function renderComparisonTable() {
+      const tbody = document.getElementById('comparison-table-body');
+      const principal = 2000;
+      const rate = 0.09;
+      const yearsList = [1, 2, 3];
+
+      tbody.innerHTML = yearsList
+        .map((yr) => {
+          const simpleSum = principal * (1 + rate * yr);
+          const simpleProfit = simpleSum - principal;
+
+          const capSum = principal * Math.pow(1 + rate / 12, yr * 12);
+          const capProfit = capSum - principal;
+
+          const diff = capSum - simpleSum;
+
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 font-semibold text-slate-900">${yr} ${yr === 1 ? 'рік' : 'роки'}</td>
+              <td class="py-3 px-4 font-mono">${formatUAH(simpleSum)}</td>
+              <td class="py-3 px-4 font-mono text-slate-600">+${formatUAH(simpleProfit)}</td>
+              <td class="py-3 px-4 font-mono font-semibold text-blue-700">${formatUAH(capSum)}</td>
+              <td class="py-3 px-4 font-mono text-emerald-700">+${formatUAH(capProfit)}</td>
+              <td class="py-3 px-4 font-mono font-semibold text-emerald-700">+${formatUAH(diff)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // ВКЛАДКА 3: ПЕРЕВІРКА ЗНАНЬ (ТЕСТ)
+    // =========================================================================
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions
+        .map((q) => {
+          const optionsHtml = q.options
+            .map(
+              (opt, idx) => `
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/30 transition cursor-pointer">
+                <input
+                  type="radio"
+                  name="${q.id}"
+                  value="${idx}"
+                  class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500"
+                />
+                <span class="text-sm text-slate-800">${escapeHtml(opt)}</span>
+              </label>
+            `
+            )
+            .join('');
+
+          return `
+            <div id="quiz-card-${q.id}" class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3.5">
+              <div class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(q.question)}</div>
+              <div class="space-y-2">${optionsHtml}</div>
+              <div id="quiz-feedback-${q.id}" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm"></div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function checkQuiz() {
+      let score = 0;
+
+      quizQuestions.forEach((q) => {
+        const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+        const feedbackEl = document.getElementById(`quiz-feedback-${q.id}`);
+        const cardEl = document.getElementById(`quiz-card-${q.id}`);
+        feedbackEl.classList.remove('hidden');
+
+        if (selected && Number(selected.value) === q.correctIndex) {
+          score += 1;
+          cardEl.className = 'bg-white rounded-3xl border-2 border-emerald-400 p-5 sm:p-6 shadow-sm space-y-3.5';
+          feedbackEl.className = 'p-3.5 rounded-2xl text-xs sm:text-sm bg-emerald-50 text-emerald-900 border border-emerald-200';
+          feedbackEl.innerHTML = `<strong>Правильно.</strong> ${escapeHtml(q.explanation)}`;
+        } else {
+          cardEl.className = 'bg-white rounded-3xl border-2 border-rose-300 p-5 sm:p-6 shadow-sm space-y-3.5';
+          feedbackEl.className = 'p-3.5 rounded-2xl text-xs sm:text-sm bg-rose-50 text-rose-900 border border-rose-200';
+          feedbackEl.innerHTML = `<strong>Потребує уточнення.</strong> Правильний варіант: «${escapeHtml(q.options[q.correctIndex])}». ${escapeHtml(q.explanation)}`;
+        }
+      });
+
+      const badge = document.getElementById('quiz-score-badge');
+      const scoreText = document.getElementById('quiz-score-text');
+      scoreText.textContent = `${score} з ${quizQuestions.length}`;
+      badge.classList.remove('hidden');
+      badge.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetQuiz() {
+      quizQuestions.forEach((q) => {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        if (checked) checked.checked = false;
+        const feedbackEl = document.getElementById(`quiz-feedback-${q.id}`);
+        const cardEl = document.getElementById(`quiz-card-${q.id}`);
+        feedbackEl.classList.add('hidden');
+        feedbackEl.innerHTML = '';
+        cardEl.className = 'bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3.5';
+      });
+      document.getElementById('quiz-score-badge').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // ДОПОМІЖНІ ФУНКЦІЇ ФОРМАТУВАННЯ ТА ІНІЦІАЛІЗАЦІЯ
+    // =========================================================================
+    function formatUAH(num) {
+      const safe = Number.isFinite(num) ? num : 0;
+      return (
+        safe
+          .toFixed(2)
+          .replace('.', ',')
+          .replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' грн'
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderExplanationBox();
+      recalculateSimulator();
+      renderComparisonTable();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
