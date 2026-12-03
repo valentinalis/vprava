@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Схеми повернення кредиту: Ануїтетна vs Стандартна</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        annuity: '#8b5cf6', // Violet
+                        standard: '#059669', // Emerald
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar for schedule tables */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-brand-500/20">
+                    %
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Фінансова грамотність</h1>
+                    <p class="text-xs text-slate-500">Інтерактивний урок: Схеми погашення кредиту</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex space-x-1 text-sm font-medium">
+                <a href="#theory" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600 transition">Теорія</a>
+                <a href="#simulator" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600 transition">Симулятор</a>
+                <a href="#schedule" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600 transition">Графік виплат</a>
+                <a href="#quiz" class="px-3 py-2 rounded-lg hover:bg-brand-50 text-brand-600 transition">Тестування</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Hero Title Banner -->
+        <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-brand-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 max-w-3xl">
+                <span class="inline-block px-3 py-1 bg-brand-500/20 text-brand-300 text-xs font-semibold tracking-wider uppercase rounded-full mb-3 border border-brand-400/30">
+                    Навчальний інтерактив
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4 leading-tight">
+                    Ануїтетна чи Стандартна схема?
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg mb-6 leading-relaxed">
+                    Дізнайтеся, як нараховуються відсотки по кредиту, чим відрізняється фіксований платіж від диференційованого та як обрати найвигідніший варіант для власного бюджету.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#simulator" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-500 transition shadow-lg shadow-brand-600/30">
+                        Перейти до симулятора
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                    <a href="#theory" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-white/10 backdrop-blur-sm text-white font-medium hover:bg-white/20 transition border border-white/10">
+                        Читати теорію
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: THEORY -->
+        <section id="theory" class="space-y-6 scroll-mt-20">
+            <div class="border-b border-slate-200 pb-4">
+                <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                    <span class="w-2 h-7 bg-brand-600 rounded-full inline-block"></span>
+                    1. Теоретичний блок: Два підходи до виплати кредиту
+                </h2>
+                <p class="text-slate-500 text-sm mt-1">Ознайомтеся з основними поняттями та принципами нарахування</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Standard Card -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition relative flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold uppercase rounded-lg">Класична / Диференційована</span>
+                            <span class="text-slate-400 text-xs">Схема №1</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Стандартна схема</h3>
+                        <p class="text-slate-600 text-sm mb-4 leading-relaxed">
+                            При цій схемі <strong>основний борг (тіло кредиту) ділиться на рівні частини</strong> між усіма місяцями. Відсотки щомісяця нараховуються на <em>залишок боргу</em>. Оскільки борг постійно зменшується, щомісячний платіж також стає меншим з кожним місяцем.
+                        </p>
+                        
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 mb-4 text-xs space-y-2">
+                            <div class="font-semibold text-slate-700">Формула щомісячного платежу:</div>
+                            <div class="font-mono text-emerald-700 bg-white p-2 rounded border border-slate-200 text-center">
+                                Платіж = (Сума / Місяці) + (Залишок × Ставка % / 12)
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 mb-4 text-xs">
+                            <div class="flex items-start text-emerald-700">
+                                <svg class="w-4 h-4 mr-1.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span><strong>Плюс:</strong> Найменша підсумкова переплата за відсотками.</span>
+                            </div>
+                            <div class="flex items-start text-red-600">
+                                <svg class="w-4 h-4 mr-1.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                <span><strong>Мінус:</strong> Велике фінансове навантаження у перші місяці.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Annuity Card -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition relative flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 bg-violet-100 text-violet-800 text-xs font-bold uppercase rounded-lg">Рівномірна</span>
+                            <span class="text-slate-400 text-xs">Схема №2</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Ануїтетна схема</h3>
+                        <p class="text-slate-600 text-sm mb-4 leading-relaxed">
+                            При ануїтеті <strong>щомісячний платіж залишається однаковим</strong> протягом усього терміну. Проте його внутрішня структура змінюється: спочатку ви гасите переважно відсотки, а ближче до кінця терміну — саме тіло кредиту.
+                        </p>
+                        
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 mb-4 text-xs space-y-2">
+                            <div class="font-semibold text-slate-700">Формула ануїтетного платежу:</div>
+                            <div class="font-mono text-violet-700 bg-white p-2 rounded border border-slate-200 text-center">
+                                A = K × [ r(1+r)^n ] / [ (1+r)^n - 1 ]
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 mb-4 text-xs">
+                            <div class="flex items-start text-emerald-700">
+                                <svg class="w-4 h-4 mr-1.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span><strong>Плюс:</strong> Зручно планувати бюджет (фіксована сума щомісяця).</span>
+                            </div>
+                            <div class="flex items-start text-red-600">
+                                <svg class="w-4 h-4 mr-1.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                <span><strong>Мінус:</strong> Загальна переплата більша, ніж у стандартній схемі.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: INTERACTIVE SIMULATOR -->
+        <section id="simulator" class="space-y-6 scroll-mt-20">
+            <div class="border-b border-slate-200 pb-4">
+                <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                    <span class="w-2 h-7 bg-brand-600 rounded-full inline-block"></span>
+                    2. Інтерактивний симулятор та порівняння
+                </h2>
+                <p class="text-slate-500 text-sm mt-1">Змінюйте параметри кредиту та спостерігайте, як змінюються виплати в реальному часі</p>
+            </div>
+
+            <!-- Controls Panel -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Input 1: Amount -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <label for="loanAmount" class="font-medium text-slate-700">Сума кредиту</label>
+                            <span class="font-bold text-brand-600 text-base" id="valAmount">100 000 грн</span>
+                        </div>
+                        <input type="range" id="loanAmount" min="10000" max="500000" step="5000" value="100000"
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-brand-600">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>10 000 грн</span>
+                            <span>500 000 грн</span>
+                        </div>
+                    </div>
+
+                    <!-- Input 2: Rate -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <label for="interestRate" class="font-medium text-slate-700">Річна ставка (%)</label>
+                            <span class="font-bold text-brand-600 text-base" id="valRate">12 %</span>
+                        </div>
+                        <input type="range" id="interestRate" min="1" max="30" step="0.5" value="12"
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-brand-600">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>1 %</span>
+                            <span>30 %</span>
+                        </div>
+                    </div>
+
+                    <!-- Input 3: Term -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <label for="loanTerm" class="font-medium text-slate-700">Термін кредиту</label>
+                            <span class="font-bold text-brand-600 text-base" id="valTerm">12 міс.</span>
+                        </div>
+                        <input type="range" id="loanTerm" min="3" max="60" step="1" value="12"
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-brand-600">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>3 міс.</span>
+                            <span>60 міс. (5 років)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Summary Cards -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Standard Results -->
+                <div class="bg-white rounded-2xl border-2 border-emerald-500/30 p-6 relative overflow-hidden shadow-sm">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            Стандартна схема
+                        </h3>
+                        <span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-md font-medium">Диференційована</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl">
+                            <div>
+                                <p class="text-xs text-slate-500">Перший платіж</p>
+                                <p class="text-lg font-bold text-slate-800" id="stdFirstPayment">0 грн</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Останній платіж</p>
+                                <p class="text-lg font-bold text-slate-800" id="stdLastPayment">0 грн</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+                            <span class="text-sm text-slate-600">Переплата (відсотки):</span>
+                            <span class="text-base font-bold text-emerald-600" id="stdOverpayment">0 грн</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-600">Всього буде виплачено:</span>
+                            <span class="text-xl font-extrabold text-slate-900" id="stdTotalPayout">0 грн</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Annuity Results -->
+                <div class="bg-white rounded-2xl border-2 border-violet-500/30 p-6 relative overflow-hidden shadow-sm">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-violet-500/5 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-violet-500"></span>
+                            Ануїтетна схема
+                        </h3>
+                        <span class="text-xs bg-violet-50 text-violet-700 px-2.5 py-1 rounded-md font-medium">Рівномірна</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-slate-50 p-3 rounded-xl">
+                            <p class="text-xs text-slate-500">Щомісячний платіж (фіксований)</p>
+                            <p class="text-lg font-bold text-slate-800" id="annPayment">0 грн</p>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+                            <span class="text-sm text-slate-600">Переплата (відсотки):</span>
+                            <span class="text-base font-bold text-violet-600" id="annOverpayment">0 грн</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-600">Всього буде виплачено:</span>
+                            <span class="text-xl font-extrabold text-slate-900" id="annTotalPayout">0 грн</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Savings Highlight Banner -->
+            <div id="savingsBanner" class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-center text-indigo-900 font-medium text-sm sm:text-base flex items-center justify-center gap-2">
+                <svg class="w-5 h-5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span>Обираючи **Стандартну схему**, ви економите <strong class="text-indigo-700 font-bold" id="savingsDiff">0 грн</strong> на відсотках.</span>
+            </div>
+
+            <!-- Charts Container -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <h3 class="text-lg font-bold text-slate-900">Візуалізація помісячних платежів</h3>
+                    <!-- Legend -->
+                    <div class="flex items-center space-x-4 text-xs">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3 h-3 rounded-sm bg-brand-500"></span>
+                            <span class="text-slate-600">Тіло кредиту</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3 h-3 rounded-sm bg-amber-400"></span>
+                            <span class="text-slate-600">Відсотки</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canvas Chart -->
+                <div class="relative h-64 sm:h-80 w-full pt-4">
+                    <canvas id="paymentChart"></canvas>
+                </div>
+                <p class="text-xs text-slate-400 text-center">Наведіть або торкніться стовпчиків, щоб побачити деталі конкретного місяця</p>
+            </div>
+        </section>
+
+        <!-- SECTION 3: SCHEDULE TABLE -->
+        <section id="schedule" class="space-y-6 scroll-mt-20">
+            <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-7 bg-brand-600 rounded-full inline-block"></span>
+                        3. Детальний графік платежів
+                    </h2>
+                    <p class="text-slate-500 text-sm mt-1">Помісячна розшифровка коштів для обох схем</p>
+                </div>
+                <!-- Toggle Switch -->
+                <div class="bg-slate-200 p-1 rounded-xl flex items-center text-xs font-semibold self-start sm:self-auto">
+                    <button id="btnTabStd" class="px-4 py-2 rounded-lg bg-white text-emerald-700 shadow-sm transition">Стандартна</button>
+                    <button id="btnTabAnn" class="px-4 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Ануїтетна</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="max-h-96 overflow-y-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-slate-50 sticky top-0 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                            <tr>
+                                <th class="p-3 sm:p-4">Місяць</th>
+                                <th class="p-3 sm:p-4">Платіж (грн)</th>
+                                <th class="p-3 sm:p-4">Основний борг (грн)</th>
+                                <th class="p-3 sm:p-4">Відсотки (грн)</th>
+                                <th class="p-3 sm:p-4">Залишок боргу (грн)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: QUIZ -->
+        <section id="quiz" class="space-y-6 scroll-mt-20">
+            <div class="border-b border-slate-200 pb-4">
+                <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                    <span class="w-2 h-7 bg-brand-600 rounded-full inline-block"></span>
+                    4. Інтерактивна перевірка знань
+                </h2>
+                <p class="text-slate-500 text-sm mt-1">Дайте відповіді на 4 запитання, щоб закріпити матеріал</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-8">
+                <!-- Question 1 -->
+                <div class="quiz-item space-y-3" data-correct="0">
+                    <p class="font-semibold text-slate-900 text-base">1. При якій схемі погашення щомісячний платіж залишається однаковим протягом усього терміну?</p>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <button onclick="checkAnswer(this, 0)" class="option-btn p-3 text-left rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-sm">Ануїтетна схема</button>
+                        <button onclick="checkAnswer(this, 1)" class="option-btn p-3 text-left rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-sm">Стандартна (диференційована)</button>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="quiz-item space-y-3" data-correct="1">
+                    <p class="font-semibold text-slate-900 text-base">2. Яка схема кредитування дає МЕНШУ загальну переплату за відсотками?</p>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <button onclick="checkAnswer(this, 0)" class="option-btn p-3 text-left rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-sm">Ануїтетна схема</button>
+                        <button onclick="checkAnswer(this, 1)" class="option-btn p-3 text-left rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-sm">Стандартна (диференційована)</button>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="quiz-item space-y-3" data-correct="1">
+                    <p class="font-semibold text-slate-900 text-base">3. Як розподіляється погашення основного боргу (тіла кредиту) при Стандартній схемі?</p>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <button onclick="checkAnswer(this, 0)" class="option-btn p-3 text-left rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-sm">Спочатку виплачується мало, а під кінець — більше</button>
+                        <button onclick="checkAnswer(this, 1)" class="option-btn p-3 text-left rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-sm">Тіло кредиту ділиться на абсолютно рівні частини щомісяця</button>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="quiz-item space-y-3" data-correct="0">
+                    <p class="font-semibold text-slate-900 text-base">4. Чому при Ануїтеті в перші місяці сплачується так багато відсотків?</p>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <button onclick="checkAnswer(this, 0)" class="option-btn p-3 text-left rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-sm">Оскільки залишок основного боргу ще максимальний, а платіж фіксований</button>
+                        <button onclick="checkAnswer(this, 1)" class="option-btn p-3 text-left rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-sm">Тому що банк встановлює вищу відсоткову ставку на початку</button>
+                    </div>
+                </div>
+
+                <!-- Quiz Results Footer -->
+                <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="text-slate-600 font-medium">
+                        Ваш результат: <span id="quizScore" class="font-bold text-brand-600 text-lg">0 / 4</span>
+                    </div>
+                    <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-medium transition self-start sm:self-auto">
+                        Спробувати знову
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+        <p>© Навчальний фінансовий симулятор для школи. Створено для уроків фінансової грамотності.</p>
+    </footer>
+
+    <!-- JavaScript Calculations & Interactive Logic -->
+    <script>
+        // DOM Elements
+        const loanAmountInput = document.getElementById('loanAmount');
+        const interestRateInput = document.getElementById('interestRate');
+        const loanTermInput = document.getElementById('loanTerm');
+
+        const valAmount = document.getElementById('valAmount');
+        const valRate = document.getElementById('valRate');
+        const valTerm = document.getElementById('valTerm');
+
+        const stdFirstPayment = document.getElementById('stdFirstPayment');
+        const stdLastPayment = document.getElementById('stdLastPayment');
+        const stdOverpayment = document.getElementById('stdOverpayment');
+        const stdTotalPayout = document.getElementById('stdTotalPayout');
+
+        const annPayment = document.getElementById('annPayment');
+        const annOverpayment = document.getElementById('annOverpayment');
+        const annTotalPayout = document.getElementById('annTotalPayout');
+
+        const savingsDiff = document.getElementById('savingsDiff');
+        const scheduleTableBody = document.getElementById('scheduleTableBody');
+
+        const btnTabStd = document.getElementById('btnTabStd');
+        const btnTabAnn = document.getElementById('btnTabAnn');
+
+        const canvas = document.getElementById('paymentChart');
+        const ctx = canvas.getContext('2d');
+
+        // State
+        let activeTab = 'std'; // 'std' or 'ann'
+        let computedData = {
+            std: [],
+            ann: [],
+            stdTotalInterest: 0,
+            annTotalInterest: 0
+        };
+
+        // Currency Formatter
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 }).format(amount) + ' грн';
+        }
+
+        // Calculation Engine
+        function calculateLoans() {
+            const P = parseFloat(loanAmountInput.value); // Principal
+            const rYear = parseFloat(interestRateInput.value); // Annual Rate %
+            const n = parseInt(loanTermInput.value); // Months
+
+            const rMonthly = (rYear / 100) / 12;
+
+            // --- 1. Standard (Differential) Calculation ---
+            const stdBodyMonthly = P / n;
+            let stdRemaining = P;
+            let stdData = [];
+            let stdTotalInterest = 0;
+
+            for (let i = 1; i <= n; i++) {
+                const interestMonthly = stdRemaining * rMonthly;
+                const totalMonthly = stdBodyMonthly + interestMonthly;
+                stdRemaining -= stdBodyMonthly;
+                if (stdRemaining < 0) stdRemaining = 0;
+
+                stdTotalInterest += interestMonthly;
+                stdData.push({
+                    month: i,
+                    total: totalMonthly,
+                    body: stdBodyMonthly,
+                    interest: interestMonthly,
+                    remaining: stdRemaining
+                });
+            }
+
+            // --- 2. Annuity Calculation ---
+            let annMonthlyPayment = 0;
+            if (rMonthly > 0) {
+                annMonthlyPayment = P * (rMonthly * Math.pow(1 + rMonthly, n)) / (Math.pow(1 + rMonthly, n) - 1);
+            } else {
+                annMonthlyPayment = P / n;
+            }
+
+            let annRemaining = P;
+            let annData = [];
+            let annTotalInterest = 0;
+
+            for (let i = 1; i <= n; i++) {
+                const interestMonthly = annRemaining * rMonthly;
+                const bodyMonthly = annMonthlyPayment - interestMonthly;
+                annRemaining -= bodyMonthly;
+                if (annRemaining < 0) annRemaining = 0;
+
+                annTotalInterest += interestMonthly;
+                annData.push({
+                    month: i,
+                    total: annMonthlyPayment,
+                    body: bodyMonthly,
+                    interest: interestMonthly,
+                    remaining: annRemaining
+                });
+            }
+
+            computedData = {
+                std: stdData,
+                ann: annData,
+                stdTotalInterest,
+                annTotalInterest,
+                stdTotalPayout: P + stdTotalInterest,
+                annTotalPayout: P + annTotalInterest
+            };
+
+            updateUI(P);
+        }
+
+        function updateUI(P) {
+            // Update slider labels
+            valAmount.innerText = formatMoney(loanAmountInput.value);
+            valRate.innerText = interestRateInput.value + ' %';
+            valTerm.innerText = loanTermInput.value + ' міс.';
+
+            // Standard Cards
+            stdFirstPayment.innerText = formatMoney(computedData.std[0].total);
+            stdLastPayment.innerText = formatMoney(computedData.std[computedData.std.length - 1].total);
+            stdOverpayment.innerText = formatMoney(computedData.stdTotalInterest);
+            stdTotalPayout.innerText = formatMoney(computedData.stdTotalPayout);
+
+            // Annuity Cards
+            annPayment.innerText = formatMoney(computedData.ann[0].total);
+            annOverpayment.innerText = formatMoney(computedData.annTotalInterest);
+            annTotalPayout.innerText = formatMoney(computedData.annTotalPayout);
+
+            // Savings Difference
+            const diff = computedData.annTotalInterest - computedData.stdTotalInterest;
+            savingsDiff.innerText = formatMoney(Math.max(0, diff));
+
+            // Render Schedule Table & Chart
+            renderScheduleTable();
+            renderChart();
+        }
+
+        // Render Table
+        function renderScheduleTable() {
+            const list = activeTab === 'std' ? computedData.std : computedData.ann;
+            scheduleTableBody.innerHTML = '';
+
+            list.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition';
+                tr.innerHTML = `
+                    <td class="p-3 sm:p-4 font-medium text-slate-900">${row.month}</td>
+                    <td class="p-3 sm:p-4 font-bold text-slate-800">${formatMoney(row.total)}</td>
+                    <td class="p-3 sm:p-4 text-brand-600 font-medium">${formatMoney(row.body)}</td>
+                    <td class="p-3 sm:p-4 text-amber-600 font-medium">${formatMoney(row.interest)}</td>
+                    <td class="p-3 sm:p-4 text-slate-500">${formatMoney(row.remaining)}</td>
+                `;
+                scheduleTableBody.appendChild(tr);
+            });
+        }
+
+        // Render Custom HTML5 Canvas Chart
+        function renderChart() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const list = activeTab === 'std' ? computedData.std : computedData.ann;
+            const n = list.length;
+
+            if (n === 0) return;
+
+            // Find Max Height value
+            const maxVal = Math.max(...computedData.std.map(d => d.total));
+
+            const paddingBottom = 25;
+            const paddingTop = 20;
+            const paddingLeft = 10;
+            const paddingRight = 10;
+
+            const chartHeight = height - paddingBottom - paddingTop;
+            const chartWidth = width - paddingLeft - paddingRight;
+
+            const barGap = n > 30 ? 2 : (n > 20 ? 4 : 8);
+            const barWidth = Math.max(2, (chartWidth / n) - barGap);
+
+            list.forEach((item, index) => {
+                const x = paddingLeft + index * (barWidth + barGap);
+                
+                // Heights
+                const totalH = (item.total / maxVal) * chartHeight;
+                const bodyH = (item.body / maxVal) * chartHeight;
+                const interestH = (item.interest / maxVal) * chartHeight;
+
+                const yBottom = height - paddingBottom;
+
+                // Draw Interest (Top segment - Amber)
+                ctx.fillStyle = '#f59e0b'; // amber-500
+                ctx.beginPath();
+                ctx.roundRect(x, yBottom - totalH, barWidth, interestH, [2, 2, 0, 0]);
+                ctx.fill();
+
+                // Draw Body (Bottom segment - Brand Blue)
+                ctx.fillStyle = '#3b82f6'; // brand-500
+                ctx.beginPath();
+                ctx.roundRect(x, yBottom - bodyH, barWidth, bodyH, [0, 0, 2, 2]);
+                ctx.fill();
+
+                // Month Labels (subsample if too many)
+                const step = Math.ceil(n / 12);
+                if (index === 0 || (index + 1) % step === 0 || index === n - 1) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${index + 1}м`, x + barWidth / 2, height - 8);
+                }
+            });
+        }
+
+        // Tab Event Listeners
+        btnTabStd.addEventListener('click', () => {
+            activeTab = 'std';
+            btnTabStd.className = 'px-4 py-2 rounded-lg bg-white text-emerald-700 shadow-sm transition';
+            btnTabAnn.className = 'px-4 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+            renderScheduleTable();
+            renderChart();
+        });
+
+        btnTabAnn.addEventListener('click', () => {
+            activeTab = 'ann';
+            btnTabAnn.className = 'px-4 py-2 rounded-lg bg-white text-violet-700 shadow-sm transition';
+            btnTabStd.className = 'px-4 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+            renderScheduleTable();
+            renderChart();
+        });
+
+        // Inputs Event Listeners
+        [loanAmountInput, interestRateInput, loanTermInput].forEach(input => {
+            input.addEventListener('input', calculateLoans);
+        });
+
+        // Resize Canvas on Window Resize
+        window.addEventListener('resize', renderChart);
+
+        // --- QUIZ LOGIC ---
+        let quizAnswers = {};
+
+        function checkAnswer(btn, optionIndex) {
+            const quizItem = btn.closest('.quiz-item');
+            const correctIndex = parseInt(quizItem.getAttribute('data-correct'));
+            const buttons = quizItem.querySelectorAll('.option-btn');
+
+            // Disable siblings
+            buttons.forEach((b, idx) => {
+                b.disabled = true;
+                if (idx === correctIndex) {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-semibold');
+                }
+            });
+
+            if (optionIndex !== correctIndex) {
+                btn.classList.remove('border-slate-200');
+                btn.classList.add('bg-red-50', 'border-red-500', 'text-red-900');
+            }
+
+            // Record score
+            const itemIndex = Array.from(document.querySelectorAll('.quiz-item')).indexOf(quizItem);
+            quizAnswers[itemIndex] = (optionIndex === correctIndex);
+
+            updateQuizScore();
+        }
+
+        function updateQuizScore() {
+            const total = document.querySelectorAll('.quiz-item').length;
+            const score = Object.values(quizAnswers).filter(Boolean).length;
+            document.getElementById('quizScore').innerText = `${score} / ${total}`;
+        }
+
+        function resetQuiz() {
+            quizAnswers = {};
+            document.querySelectorAll('.quiz-item').forEach(item => {
+                const buttons = item.querySelectorAll('.option-btn');
+                buttons.forEach(b => {
+                    b.disabled = false;
+                    b.className = 'option-btn p-3 text-left rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-sm text-slate-700';
+                });
+            });
+            updateQuizScore();
+        }
+
+        // Initialize on Load
+        window.onload = function() {
+            calculateLoans();
+        };
+    </script>
+</body>
+</html>
