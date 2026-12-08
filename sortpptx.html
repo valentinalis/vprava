@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулятор PowerPoint: Сортувальник слайдів</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        /* Drag and Drop styling */
+        .draggable-item {
+            cursor: grab;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .draggable-item:active {
+            cursor: grabbing;
+        }
+        .draggable-item.dragging {
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+        .draggable-item.drag-over {
+            border-color: #c43e1c !important;
+            transform: scale(1.03);
+        }
+
+        /* Slide Selection effect */
+        .slide-card.active-slide {
+            ring: 3px;
+            ring-color: #c43e1c;
+            border-color: #c43e1c;
+        }
+
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c8c8c8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen flex flex-col overflow-hidden text-gray-800">
+
+    <!-- TOP TITLE BAR (PowerPoint Header Style) -->
+    <header class="bg-[#c43e1c] text-white flex items-center justify-between px-4 py-2 shadow-md">
+        <div class="flex items-center space-x-3">
+            <i class="fa-solid fa-file-powerpoint text-2xl"></i>
+            <span class="font-semibold text-lg tracking-wide">Майстер презентацій — Сортувальник слайдів</span>
+        </div>
+        <div class="flex items-center space-x-2 text-sm bg-red-800/40 px-3 py-1 rounded-md border border-red-400/30">
+            <i class="fa-solid fa-graduation-cap text-yellow-300"></i>
+            <span>Навчальний тренажер</span>
+        </div>
+    </header>
+
+    <!-- TASK INSTRUCTION & CONTROL RIBBON -->
+    <div class="bg-white border-b border-gray-300 px-6 py-3 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+        <div class="max-w-2xl">
+            <h1 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-[#c43e1c] fa-list-check text-[#c43e1c]"></i>
+                Завдання: Відновіть хронологічний порядок
+            </h1>
+            <p class="text-xs text-gray-600">
+                Перетягуйте слайди в режимі <b>«Сортувальник слайдів»</b>, щоб розташувати етапи проєкту «Від ідеї до запуску» у правильній послідовності (від 1 до 5). Перемикайте режими, щоб зрозуміти їхнє призначення!
+            </p>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <button onclick="checkOrder()" class="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-md transition shadow-sm active:scale-95 text-sm">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Перевірити порядок</span>
+            </button>
+            <button onclick="resetSlides()" class="flex items-center space-x-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium px-4 py-2 rounded-md transition shadow-sm active:scale-95 text-sm">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Перемішати</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 relative overflow-hidden bg-gray-200 flex flex-col">
+
+        <!-- CURRENT MODE INFORMATION BANNER -->
+        <div id="mode-info-bar" class="bg-blue-50 border-b border-blue-200 px-6 py-2 flex items-center justify-between text-xs text-blue-900">
+            <div class="flex items-center space-x-2">
+                <i id="mode-icon" class="fa-solid fa-grip text-blue-600 text-base"></i>
+                <span id="mode-description"><b>Режим «Сортувальник слайдів»:</b> Відображає всі слайди у вигляді мініатюр. Ідеально підходить для зміни порядку, видалення та копіювання слайдів.</span>
+            </div>
+            <span class="text-blue-500 text-[11px] font-semibold tracking-wide uppercase">Інформація про режим</span>
+        </div>
+
+        <!-- VIEW CONTAINER 1: SLIDE SORTER VIEW (GRID DND) -->
+        <div id="view-sorter" class="flex-1 p-6 overflow-y-auto">
+            <div id="sorter-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 max-w-7xl mx-auto">
+                <!-- Dynamic Slides Inserted Here -->
+            </div>
+        </div>
+
+        <!-- VIEW CONTAINER 2: NORMAL EDIT VIEW -->
+        <div id="view-normal" class="flex-1 flex overflow-hidden hidden">
+            <!-- Left Thumbnails Sidebar -->
+            <div class="w-64 bg-gray-100 border-r border-gray-300 p-4 overflow-y-auto flex flex-col space-y-4">
+                <div class="text-xs font-bold text-gray-500 uppercase">Слайди</div>
+                <div id="normal-thumbnails" class="space-y-3">
+                    <!-- Thumbnails list -->
+                </div>
+            </div>
+            <!-- Main Stage Canvas -->
+            <div class="flex-1 p-8 flex items-center justify-center bg-gray-300 overflow-auto">
+                <div id="normal-main-stage" class="bg-white w-full max-w-3xl aspect-[16/9] shadow-2xl rounded-lg p-8 flex flex-col justify-between border border-gray-400 relative">
+                    <!-- Main active slide preview -->
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW CONTAINER 3: READING VIEW -->
+        <div id="view-reading" class="flex-1 p-8 flex flex-col items-center justify-center bg-gray-800 hidden">
+            <div class="w-full max-w-4xl bg-white rounded-lg shadow-2xl overflow-hidden flex flex-col aspect-[16/9] border border-gray-600">
+                <!-- Reading Header Bar -->
+                <div class="bg-gray-100 border-b border-gray-300 px-4 py-2 flex justify-between items-center text-xs text-gray-600">
+                    <span>Презентація: Еволюція Проєкту (Режим читання)</span>
+                    <span id="reading-counter">Слайд 1 з 5</span>
+                </div>
+                <!-- Reading Slide Body -->
+                <div id="reading-slide-content" class="flex-1 p-8 flex flex-col justify-between bg-white">
+                    <!-- Slide Content -->
+                </div>
+                <!-- Reading Footer Toolbar -->
+                <div class="bg-gray-50 border-t border-gray-200 px-4 py-2 flex justify-between items-center">
+                    <button onclick="prevReadingSlide()" class="px-3 py-1 bg-white border border-gray-300 rounded text-xs hover:bg-gray-100">
+                        <i class="fa-solid fa-chevron-left mr-1"></i> Попередній
+                    </button>
+                    <div class="text-xs text-gray-500">Використовуйте кнопки для навігації</div>
+                    <button onclick="nextReadingSlide()" class="px-3 py-1 bg-white border border-gray-300 rounded text-xs hover:bg-gray-100">
+                        Наступний <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW CONTAINER 4: FULLSCREEN SLIDE SHOW -->
+        <div id="view-slideshow" class="fixed inset-0 bg-black z-50 flex flex-col justify-between p-12 hidden">
+            <button onclick="switchView('sorter')" class="absolute top-4 right-4 text-white/50 hover:text-white text-xl bg-black/40 p-2 rounded-full transition" title="Закрити показ (Esc)">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="slideshow-content" class="flex-1 flex flex-col items-center justify-center text-white text-center">
+                <!-- Fullscreen slide -->
+            </div>
+            <div class="flex justify-center space-x-6 text-white/70 text-sm items-center">
+                <button onclick="prevSlideshow()" class="hover:text-white p-2"><i class="fa-solid fa-chevron-left text-2xl"></i></button>
+                <span id="slideshow-counter">1 / 5</span>
+                <button onclick="nextSlideshow()" class="hover:text-white p-2"><i class="fa-solid fa-chevron-right text-2xl"></i></button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- STATUS BAR / VIEW MODE SWITCHER (PowerPoint Footer Style) -->
+    <footer class="bg-[#262626] text-gray-300 px-4 py-1.5 flex justify-between items-center text-xs select-none">
+        <!-- Left info -->
+        <div class="flex items-center space-x-4">
+            <span id="footer-slide-count">Слайд 1 з 5</span>
+            <span class="border-l border-gray-600 h-3"></span>
+            <span class="flex items-center space-x-1">
+                <i class="fa-solid fa-globe text-gray-400"></i>
+                <span>Українська</span>
+            </span>
+        </div>
+
+        <!-- Right View Mode Switcher Controls -->
+        <div class="flex items-center space-x-1">
+            <!-- 1. Normal View -->
+            <button id="btn-normal" onclick="switchView('normal')" class="p-1.5 rounded hover:bg-gray-700 text-gray-400 hover:text-white transition flex items-center space-x-1" title="Звичайний режим">
+                <i class="fa-solid fa-table-columns text-sm"></i>
+                <span class="hidden md:inline text-[11px]">Звичайний</span>
+            </button>
+
+            <!-- 2. Slide Sorter (Default Active) -->
+            <button id="btn-sorter" onclick="switchView('sorter')" class="p-1.5 rounded bg-[#c43e1c] text-white transition flex items-center space-x-1 font-semibold" title="Сортувальник слайдів">
+                <i class="fa-solid fa-grip text-sm"></i>
+                <span class="hidden md:inline text-[11px]">Сортувальник слайдів</span>
+            </button>
+
+            <!-- 3. Reading View -->
+            <button id="btn-reading" onclick="switchView('reading')" class="p-1.5 rounded hover:bg-gray-700 text-gray-400 hover:text-white transition flex items-center space-x-1" title="Режим читання">
+                <i class="fa-solid fa-[#c43e1c] fa-book-open text-sm"></i>
+                <span class="hidden md:inline text-[11px]">Режим читання</span>
+            </button>
+
+            <!-- 4. Slide Show View -->
+            <button id="btn-slideshow" onclick="switchView('slideshow')" class="p-1.5 rounded hover:bg-gray-700 text-gray-400 hover:text-white transition flex items-center space-x-1" title="Показ слайдів">
+                <i class="fa-solid fa-desktop text-sm"></i>
+                <span class="hidden md:inline text-[11px]">Показ слайдів</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- RESULT MODAL -->
+    <div id="result-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden backdrop-blur-sm">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 text-center shadow-2xl transform transition-all border border-gray-200">
+            <div id="modal-icon-container" class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-600 text-3xl">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 id="modal-title" class="text-xl font-bold text-gray-800 mb-2">Чудова робота!</h3>
+            <p id="modal-message" class="text-sm text-gray-600 mb-6">Ви правильно відсортували всі 5 слайдів у хронологічному порядку.</p>
+            
+            <div class="flex justify-center space-x-3">
+                <button onclick="closeModal()" class="bg-[#c43e1c] hover:bg-red-700 text-white font-medium px-6 py-2 rounded-lg text-sm transition">
+                    Зрозуміло
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // MASTER SLIDES DATA (Correct order: id 1 to 5)
+        const masterSlides = [
+            {
+                id: 1,
+                title: "1. Генерація ідеї",
+                desc: "Мозковий штурм та формулювання головної концепції майбутнього проєкту.",
+                icon: "fa-lightbulb",
+                color: "from-amber-500 to-orange-600",
+                svgBg: `<svg class="w-full h-full text-amber-500/20" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M44.7,-59.2C56.9,-50.2,65.1,-35.1,68.9,-18.9C72.7,-2.7,72.1,14.6,64.9,28.6C57.7,42.6,43.9,53.3,28.5,60.5C13.1,67.7,-3.9,71.4,-20.9,67.6C-37.9,63.8,-54.9,52.5,-64.3,37.1C-73.7,21.7,-75.5,2.2,-70.9,-14.8C-66.3,-31.8,-55.3,-46.3,-41.8,-55C-28.3,-63.7,-12.3,-66.6,2.8,-70.2C17.9,-73.8,32.5,-68.2,44.7,-59.2Z" transform="translate(100 100)" /></svg>`
+            },
+            {
+                id: 2,
+                title: "2. Планування та макет",
+                desc: "Створення прототипів, схем та узгодження технічного завдання.",
+                icon: "fa-pen-ruler",
+                color: "from-blue-500 to-indigo-600",
+                svgBg: `<svg class="w-full h-full text-blue-500/20" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M38.1,-48.6C50.3,-39.8,61.7,-28.3,66.1,-14.1C70.5,0.1,67.9,17,59.8,30.7C51.7,44.4,38.1,54.9,23,60.7C7.9,66.5,-8.7,67.6,-24.5,62.8C-40.3,58,-55.3,47.3,-63.4,32.8C-71.5,18.3,-72.7,0,-67.2,-15.8C-61.7,-31.6,-49.5,-44.9,-35.7,-53.2C-21.9,-61.5,-6.5,-64.8,6.2,-73.4C18.9,-82,35.7,-67.4,38.1,-48.6Z" transform="translate(100 100)" /></svg>`
+            },
+            {
+                id: 3,
+                title: "3. Розробка та кодування",
+                desc: "Написання програмного коду, верстка та інтеграція базових модулів.",
+                icon: "fa-code",
+                color: "from-emerald-500 to-teal-700",
+                svgBg: `<svg class="w-full h-full text-emerald-500/20" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M47.7,-57.2C60.4,-46.3,68.3,-30.3,71.2,-13.4C74.1,3.5,72,21.3,63.1,35.7C54.2,50.1,38.5,61.1,21.3,66.5C4.1,71.9,-14.6,71.7,-30.7,64.8C-46.8,57.9,-60.3,44.3,-67.4,28C-74.5,11.7,-75.2,-7.3,-68.8,-23.6C-62.4,-39.9,-48.9,-53.5,-34.2,-61.6C-19.5,-69.7,-3.6,-72.3,10.6,-70.8C24.8,-69.3,35,-68.1,47.7,-57.2Z" transform="translate(100 100)" /></svg>`
+            },
+            {
+                id: 4,
+                title: "4. Тестування системи",
+                desc: "Пошук та виправлення помилок, перевірка швидкодії та безпеки.",
+                icon: "fa-vial-circle-check",
+                color: "from-purple-500 to-violet-700",
+                svgBg: `<svg class="w-full h-full text-purple-500/20" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M41.3,-54.4C52.6,-45.6,60.5,-32.1,64.8,-17.2C69.1,-2.3,69.8,14,63.2,27.3C56.6,40.6,42.7,50.9,27.7,57.8C12.7,64.7,-3.4,68.2,-19.1,64.9C-34.8,61.6,-50.1,51.5,-59.6,37.3C-69.1,23.1,-72.8,4.8,-69.1,-11.9C-65.4,-28.6,-54.3,-43.7,-40.8,-52C-27.3,-60.3,-11.4,-61.8,2.7,-65.5C16.8,-69.2,30,-63.2,41.3,-54.4Z" transform="translate(100 100)" /></svg>`
+            },
+            {
+                id: 5,
+                title: "5. Офіційний запуск",
+                desc: "Публікація продукту для користувачів та святкування успіху!",
+                icon: "fa-rocket",
+                color: "from-rose-500 to-red-600",
+                svgBg: `<svg class="w-full h-full text-rose-500/20" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M48.1,-58.5C61.3,-49.4,70.2,-33.4,72.4,-16.4C74.6,0.6,70.1,18.6,60.8,33C51.5,47.4,37.4,58.2,21.5,63.7C5.6,69.2,-12.1,69.4,-27.5,63.6C-42.9,57.8,-56,46,-64.1,30.9C-72.2,15.8,-75.3,-2.6,-70.8,-18.8C-66.3,-35,-54.2,-49,-40.1,-58C-26,-67,-13,-71,2.1,-73.9C17.2,-76.8,34.9,-67.6,48.1,-58.5Z" transform="translate(100 100)" /></svg>`
+            }
+        ];
+
+        // State variables
+        let currentSlides = [];
+        let currentView = 'sorter';
+        let activeSlideIndex = 0;
+        let dragSrcIndex = null;
+
+        // Mode Descriptions mapping
+        const modeDescriptions = {
+            'sorter': {
+                icon: 'fa-grip text-blue-600',
+                text: '<b>Режим «Сортувальник слайдів»:</b> Відображає всі слайди у вигляді мініатюр. Ідеально підходить для зміни порядку (Drag-and-Drop), видалення та перегляду всієї структури.'
+            },
+            'normal': {
+                icon: 'fa-table-columns text-emerald-600',
+                text: '<b>«Звичайний» режим:</b> Головний робочий режим для редагування окремого слайда. Ліворуч відображається панель ескізів, по центру — робоча область слайда.'
+            },
+            'reading': {
+                icon: 'fa-book-open text-amber-600',
+                text: '<b>«Режим читання»:</b> Призначений для перегляду презентації у віконному режимі зі зручною кнопковою навігацією без переходу у повний екран.'
+            },
+            'slideshow': {
+                icon: 'fa-desktop text-purple-600',
+                text: '<b>Режим «Показ слайдів»:</b> Повноекранна демонстрація для аудиторії. Слайди займають увесь екран для максимального фокусу.'
+            }
+        };
+
+        // Shuffle Array Function
+        function shuffleArray(array) {
+            let shuffled = [...array];
+            // Simple shuffle ensuring it's not accidentally in perfect order on start
+            do {
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+            } while (isOrdered(shuffled));
+            return shuffled;
+        }
+
+        function isOrdered(arr) {
+            return arr.every((slide, idx) => slide.id === idx + 1);
+        }
+
+        // INIT APPLICATION
+        window.onload = function() {
+            currentSlides = shuffleArray(masterSlides);
+            renderSorterGrid();
+            renderNormalView();
+            renderReadingView();
+            renderSlideshow();
+        };
+
+        // -------------------------------------------------------------
+        // RENDER FUNCTIONS FOR VIEWS
+        // -------------------------------------------------------------
+
+        // 1. SLIDE SORTER RENDER & DND
+        function renderSorterGrid() {
+            const grid = document.getElementById('sorter-grid');
+            grid.innerHTML = '';
+
+            currentSlides.forEach((slide, index) => {
+                const card = document.createElement('div');
+                card.className = 'draggable-item slide-card bg-white rounded-lg shadow-md border-2 border-gray-300 overflow-hidden flex flex-col relative select-none hover:shadow-lg transition-all duration-150';
+                card.draggable = true;
+                card.dataset.index = index;
+
+                card.innerHTML = `
+                    <!-- Position indicator -->
+                    <div class="absolute top-2 left-2 bg-black/60 text-white font-bold text-xs px-2 py-0.5 rounded z-10">
+                        ${index + 1}
+                    </div>
+
+                    <!-- Slide Canvas Area -->
+                    <div class="h-36 bg-gradient-to-br ${slide.color} relative p-4 flex flex-col justify-between overflow-hidden text-white">
+                        <div class="absolute inset-0 opacity-40">
+                            ${slide.svgBg}
+                        </div>
+                        <div class="relative z-10 flex justify-end">
+                            <i class="fa-solid ${slide.icon} text-3xl opacity-80"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <h4 class="font-bold text-sm drop-shadow line-clamp-1">${slide.title}</h4>
+                        </div>
+                    </div>
+
+                    <!-- Slide Info Footer -->
+                    <div class="p-3 bg-white flex-1 flex flex-col justify-between">
+                        <p class="text-[11px] text-gray-500 line-clamp-2">${slide.desc}</p>
+                        <div class="mt-2 text-[10px] text-gray-400 font-medium flex justify-between items-center border-t border-gray-100 pt-2">
+                            <span>ID: #${slide.id}</span>
+                            <i class="fa-solid fa-grip-lines text-gray-300"></i>
+                        </div>
+                    </div>
+                `;
+
+                // Add DnD Event Listeners
+                card.addEventListener('dragstart', handleDragStart);
+                card.addEventListener('dragover', handleDragOver);
+                card.addEventListener('dragenter', handleDragEnter);
+                card.addEventListener('dragleave', handleDragLeave);
+                card.addEventListener('drop', handleDrop);
+                card.addEventListener('dragend', handleDragEnd);
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Drag and Drop Handlers
+        function handleDragStart(e) {
+            dragSrcIndex = parseInt(this.dataset.index);
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDragEnter() {
+            this.classList.add('drag-over');
+        }
+
+        function handleDragLeave() {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.stopPropagation();
+            const targetIndex = parseInt(this.dataset.index);
+
+            if (dragSrcIndex !== null && dragSrcIndex !== targetIndex) {
+                // Reorder array
+                const movedItem = currentSlides.splice(dragSrcIndex, 1)[0];
+                currentSlides.splice(targetIndex, 0, movedItem);
+
+                // Re-render
+                renderSorterGrid();
+                renderNormalView();
+                renderReadingView();
+            }
+            return false;
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            document.querySelectorAll('.draggable-item').forEach(item => {
+                item.classList.remove('drag-over');
+            });
+        }
+
+        // 2. NORMAL VIEW RENDER
+        function renderNormalView() {
+            const sidebar = document.getElementById('normal-thumbnails');
+            const mainStage = document.getElementById('normal-main-stage');
+            sidebar.innerHTML = '';
+
+            currentSlides.forEach((slide, idx) => {
+                const isActive = idx === activeSlideIndex;
+                const thumb = document.createElement('div');
+                thumb.onclick = () => { activeSlideIndex = idx; renderNormalView(); };
+                thumb.className = `flex items-center space-x-2 p-1.5 rounded cursor-pointer transition ${isActive ? 'bg-red-100 border-l-4 border-[#c43e1c]' : 'hover:bg-gray-200'}`;
+                
+                thumb.innerHTML = `
+                    <span class="text-xs font-semibold text-gray-500 w-4">${idx + 1}</span>
+                    <div class="w-20 h-12 rounded bg-gradient-to-br ${slide.color} p-1 text-white flex flex-col justify-between overflow-hidden shadow-sm relative">
+                        <i class="fa-solid ${slide.icon} text-xs self-end opacity-70"></i>
+                        <span class="text-[8px] font-bold truncate">${slide.title}</span>
+                    </div>
+                `;
+                sidebar.appendChild(thumb);
+            });
+
+            // Active Main Stage Slide
+            const activeSlide = currentSlides[activeSlideIndex] || currentSlides[0];
+            mainStage.innerHTML = `
+                <div class="absolute inset-0 bg-gradient-to-br ${activeSlide.color} opacity-10 rounded-lg"></div>
+                <div class="flex justify-between items-start relative z-10">
+                    <span class="bg-[#c43e1c] text-white text-xs px-2.5 py-1 rounded font-bold">Слайд ${activeSlideIndex + 1} з ${currentSlides.length}</span>
+                    <i class="fa-solid ${activeSlide.icon} text-5xl text-gray-700 opacity-60"></i>
+                </div>
+                <div class="my-auto relative z-10">
+                    <h2 class="text-3xl font-extrabold text-gray-800 mb-4">${activeSlide.title}</h2>
+                    <p class="text-base text-gray-600 leading-relaxed max-w-xl">${activeSlide.desc}</p>
+                </div>
+                <div class="border-t border-gray-200 pt-3 flex justify-between items-center text-xs text-gray-400 relative z-10">
+                    <span>Редагування активне</span>
+                    <span>Об'єктів: 3</span>
+                </div>
+            `;
+
+            document.getElementById('footer-slide-count').innerText = `Слайд ${activeSlideIndex + 1} з ${currentSlides.length}`;
+        }
+
+        // 3. READING VIEW RENDER
+        function renderReadingView() {
+            const slide = currentSlides[activeSlideIndex] || currentSlides[0];
+            const container = document.getElementById('reading-slide-content');
+            document.getElementById('reading-counter').innerText = `Слайд ${activeSlideIndex + 1} з ${currentSlides.length}`;
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-xs uppercase font-bold tracking-widest text-gray-400">Презентаційний матеріал</span>
+                    <i class="fa-solid ${slide.icon} text-3xl text-gray-400"></i>
+                </div>
+                <div class="my-auto">
+                    <h2 class="text-4xl font-extrabold text-gray-900 mb-4">${slide.title}</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl">${slide.desc}</p>
+                </div>
+                <div class="bg-gray-100 p-3 rounded-md text-xs text-gray-500">
+                    <i class="fa-solid fa-circle-info mr-1"></i> Режим читання підлаштовує розмір тексту для комфортного перегляду з екрана.
+                </div>
+            `;
+        }
+
+        function nextReadingSlide() {
+            if (activeSlideIndex < currentSlides.length - 1) {
+                activeSlideIndex++;
+                renderReadingView();
+            }
+        }
+        function prevReadingSlide() {
+            if (activeSlideIndex > 0) {
+                activeSlideIndex--;
+                renderReadingView();
+            }
+        }
+
+        // 4. SLIDESHOW RENDER
+        function renderSlideshow() {
+            const slide = currentSlides[activeSlideIndex] || currentSlides[0];
+            const container = document.getElementById('slideshow-content');
+            document.getElementById('slideshow-counter').innerText = `${activeSlideIndex + 1} / ${currentSlides.length}`;
+
+            container.innerHTML = `
+                <div class="mb-6 inline-block p-6 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
+                    <i class="fa-solid ${slide.icon} text-6xl text-white"></i>
+                </div>
+                <h1 class="text-5xl font-black mb-6 tracking-tight">${slide.title}</h1>
+                <p class="text-xl text-gray-300 max-w-2xl leading-relaxed">${slide.desc}</p>
+            `;
+        }
+
+        function nextSlideshow() {
+            if (activeSlideIndex < currentSlides.length - 1) {
+                activeSlideIndex++;
+                renderSlideshow();
+            }
+        }
+        function prevSlideshow() {
+            if (activeSlideIndex > 0) {
+                activeSlideIndex--;
+                renderSlideshow();
+            }
+        }
+
+        // -------------------------------------------------------------
+        // SWITCH VIEW LOGIC
+        // -------------------------------------------------------------
+        function switchView(mode) {
+            currentView = mode;
+
+            // Hide all view panels
+            document.getElementById('view-sorter').classList.add('hidden');
+            document.getElementById('view-normal').classList.add('hidden');
+            document.getElementById('view-reading').classList.add('hidden');
+            document.getElementById('view-slideshow').classList.add('hidden');
+
+            // Reset buttons styling
+            ['normal', 'sorter', 'reading', 'slideshow'].forEach(m => {
+                const btn = document.getElementById(`btn-${m}`);
+                btn.className = "p-1.5 rounded hover:bg-gray-700 text-gray-400 hover:text-white transition flex items-center space-x-1";
+            });
+
+            // Highlight Active Button
+            const activeBtn = document.getElementById(`btn-${mode}`);
+            activeBtn.className = "p-1.5 rounded bg-[#c43e1c] text-white transition flex items-center space-x-1 font-semibold";
+
+            // Update Info Bar Banner
+            const modeInfo = modeDescriptions[mode];
+            document.getElementById('mode-icon').className = `fa-solid ${modeInfo.icon} text-base`;
+            document.getElementById('mode-description').innerHTML = modeInfo.text;
+
+            // Show selected view panel
+            if (mode === 'sorter') {
+                document.getElementById('view-sorter').classList.remove('hidden');
+                renderSorterGrid();
+            } else if (mode === 'normal') {
+                document.getElementById('view-normal').classList.remove('hidden');
+                renderNormalView();
+            } else if (mode === 'reading') {
+                document.getElementById('view-reading').classList.remove('hidden');
+                renderReadingView();
+            } else if (mode === 'slideshow') {
+                document.getElementById('view-slideshow').classList.remove('hidden');
+                renderSlideshow();
+            }
+        }
+
+        // Keyboard listener for slideshow Esc / Arrows
+        window.addEventListener('keydown', (e) => {
+            if (currentView === 'slideshow') {
+                if (e.key === 'Escape') switchView('sorter');
+                if (e.key === 'ArrowRight' || e.key === 'Space') nextSlideshow();
+                if (e.key === 'ArrowLeft') prevSlideshow();
+            }
+        });
+
+        // -------------------------------------------------------------
+        // TASK CHECK & RESET LOGIC
+        // -------------------------------------------------------------
+        function checkOrder() {
+            const correctCount = currentSlides.reduce((acc, slide, idx) => {
+                return slide.id === idx + 1 ? acc + 1 : acc;
+            }, 0);
+
+            const modal = document.getElementById('result-modal');
+            const iconContainer = document.getElementById('modal-icon-container');
+            const title = document.getElementById('modal-title');
+            const message = document.getElementById('modal-message');
+
+            if (correctCount === 5) {
+                iconContainer.className = "w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-600 text-3xl";
+                iconContainer.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+                title.innerText = "Вітаємо! Порядок вірний (5/5)";
+                message.innerText = "Ви успішно відсортували всі етапи розробки проєкту від 1 до 5!";
+            } else {
+                iconContainer.className = "w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-600 text-3xl";
+                iconContainer.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+                title.innerText = `Порядок частково вірний (${correctCount}/5)`;
+                message.innerText = "Деякі слайди знаходяться не на своїх місцях. Спробуйте перетягнути їх ще раз!";
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
+        function resetSlides() {
+            currentSlides = shuffleArray(masterSlides);
+            activeSlideIndex = 0;
+            renderSorterGrid();
+            renderNormalView();
+            renderReadingView();
+            renderSlideshow();
+        }
+    </script>
+</body>
+</html>
