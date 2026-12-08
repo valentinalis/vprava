@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вимоги до створення комп'ютерної презентації (5 клас)</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --primary-hover: #357abd;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-sub: #555555;
+            --example-bg: #eef5fc;
+            --border-color: #dcdfe6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        .requirements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .requirement-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .requirement-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 6px 12px rgba(74, 144, 226, 0.15);
+        }
+
+        .card-header {
+            padding: 18px 20px;
+            background-color: var(--card-bg);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+
+        .card-header:hover {
+            background-color: #f8fafc;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge {
+            background-color: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .arrow {
+            width: 12px;
+            height: 12px;
+            border-right: 2px solid var(--primary);
+            border-bottom: 2px solid var(--primary);
+            transform: rotate(45deg);
+            transition: transform 0.3s ease;
+        }
+
+        .requirement-card.active .arrow {
+            transform: rotate(-135deg);
+        }
+
+        .card-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease-out, padding 0.35s ease;
+            background-color: var(--example-bg);
+            border-top: 1px solid transparent;
+        }
+
+        .requirement-card.active .card-content {
+            max-height: 300px;
+            padding: 18px 20px;
+            border-top-color: #d0e1f9;
+        }
+
+        .example-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .example-text {
+            color: var(--text-sub);
+            font-size: 0.98rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Вимоги до створення комп'ютерної презентації</h1>
+        <p>За підручником з інформатики для 5 класу (Й. Я. Ривкінд та ін.)</p>
+    </header>
+
+    <div class="requirements-list">
+
+        <!-- Вимога 1 -->
+        <div class="requirement-card" onclick="toggleCard(this)">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="badge">1</span>
+                     Наявність титульного слайда
+                </div>
+                <div class="arrow"></div>
+            </div>
+            <div class="card-content">
+                <div class="example-title">Приклад:</div>
+                <div class="example-text">
+                    Перший слайд містить назву презентації <b>«Рослини нашого краю»</b>, підзаголовок <b>«Проєкт з природознавства»</b> та дані про автора: <i>«Підготував учень 5-А класу Іванов Петро»</i>.
+                </div>
+            </div>
+        </div>
+
+        <!-- Вимога 2 -->
+        <div class="requirement-card" onclick="toggleCard(this)">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="badge">2</span>
+                     Відповідність змісту та стислості тексту
+                </div>
+                <div class="arrow"></div>
+            </div>
+            <div class="card-content">
+                <div class="example-title">Приклад:</div>
+                <div class="example-text">
+                    Замість великого абзацу з книжки на слайді розміщено коротка фраза та основні факти:<br>
+                    <b>«Соняшник — символ сонця та теплоти. Основні країни-виробники: Україна, США, Аргентина.»</b>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вимога 3 -->
+        <div class="requirement-card" onclick="toggleCard(this)">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="badge">3</span>
+                     Єдине оформлення слайдів (стиль)
+                </div>
+                <div class="arrow"></div>
+            </div>
+            <div class="card-content">
+                <div class="example-title">Приклад:</div>
+                <div class="example-text">
+                    Усі слайди презентації виконані в однакових синьо-білих тонах із однаковим шрифтом заголовків (наприклад, <i>Arial</i>), а не кожен слайд іншим кольором та шрифтом.
+                </div>
+            </div>
+        </div>
+
+        <!-- Вимога 4 -->
+        <div class="requirement-card" onclick="toggleCard(this)">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="badge">4</span>
+                     Зручність читання тексту (контрастність)
+                </div>
+                <div class="arrow"></div>
+            </div>
+            <div class="card-content">
+                <div class="example-title">Приклад:</div>
+                <div class="example-text">
+                    Використовується <b>темний текст на світлому тлі</b> (наприклад, темно-синій текст на білому або світло-сірому тлі) або навпаки. Унікати комбінацій на зразок жовтого тексту на білому тлі.
+                </div>
+            </div>
+        </div>
+
+        <!-- Вимога 5 -->
+        <div class="requirement-card" onclick="toggleCard(this)">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="badge">5</span>
+                     Обмежена кількість об'єктів на слайді
+                </div>
+                <div class="arrow"></div>
+            </div>
+            <div class="card-content">
+                <div class="example-title">Приклад:</div>
+                <div class="example-text">
+                    На слайді розміщено заголовок, 1–2 якісні фотографії та короткий список з 3–4 пунктів, щоб слайд не виглядав перевантаженим.
+                </div>
+            </div>
+        </div>
+
+        <!-- Вимога 6 -->
+        <div class="requirement-card" onclick="toggleCard(this)">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="badge">6</span>
+                     Якість та доречність зображень
+                </div>
+                <div class="arrow"></div>
+            </div>
+            <div class="card-content">
+                <div class="example-title">Приклад:</div>
+                <div class="example-text">
+                    На слайді про вовків додано чітке фото вовка в природі, а не розмиту або невідповідну картинку (наприклад, мультиплікаційного кота).
+                </div>
+            </div>
+        </div>
+
+        <!-- Вимога 7 -->
+        <div class="requirement-card" onclick="toggleCard(this)">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="badge">7</span>
+                     Відсутність орфографічних помилок
+                </div>
+                <div class="arrow"></div>
+            </div>
+            <div class="card-content">
+                <div class="example-title">Приклад:</div>
+                <div class="example-text">
+                    Перед демонстрацією текст обов'язково перевірено: написано <b>«Комп'ютерна графіка»</b> замість <i>«Компіютерна графіка»</i>.
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function toggleCard(card) {
+        card.classList.toggle('active');
+    }
+</script>
+
+</body>
+</html>
