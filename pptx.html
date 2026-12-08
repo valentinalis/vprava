@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер PowerPoint: Формат зображення</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        office: {
+                            red: '#c43e1c',
+                            darkRed: '#a33215',
+                            lightBg: '#f3f4f6',
+                            ribbonBg: '#f8f9fa',
+                            activeTab: '#ffffff',
+                            border: '#e5e7eb'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles for PowerPoint Image Format Simulation */
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Frames & Styles */
+        .frame-none { border: none !important; box-shadow: none !important; border-radius: 0 !important; transform: none !important; }
+        .frame-simple-black { border: 4px solid #1a1a1a !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .frame-oval { border-radius: 50% !important; border: 4px solid #ffffff !important; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); }
+        .frame-shadow { border: 1px solid #e5e7eb; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3), 0 10px 10px -5px rgba(0,0,0,0.2) !important; }
+        .frame-metal { border: 8px double #9ca3af !important; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        .frame-circle { border-radius: 9999px !important; border: 6px solid #3b82f6 !important; }
+        .frame-perspective { transform: perspective(800px) rotateY(-15deg) rotateX(5deg) !important; box-shadow: 15px 15px 25px rgba(0,0,0,0.4) !important; transition: transform 0.3s; }
+
+        /* Crop Mask Overlay */
+        .crop-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border: 2px dashed #c43e1c;
+            background: rgba(196, 62, 28, 0.1);
+            pointer-events: none;
+        }
+
+        /* Crop Handles */
+        .crop-handle {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background-color: #000;
+            border: 2px solid #fff;
+            z-index: 40;
+        }
+        .crop-handle-tl { top: -4px; left: -4px; cursor: nwse-resize; border-right: none; border-bottom: none; width: 12px; height: 12px; border-width: 3px; border-color: #000; background: transparent; }
+        .crop-handle-tr { top: -4px; right: -4px; cursor: nesw-resize; border-left: none; border-bottom: none; width: 12px; height: 12px; border-width: 3px; border-color: #000; background: transparent; }
+        .crop-handle-bl { bottom: -4px; left: -4px; cursor: nesw-resize; border-right: none; border-top: none; width: 12px; height: 12px; border-width: 3px; border-color: #000; background: transparent; }
+        .crop-handle-br { bottom: -4px; right: -4px; cursor: nwse-resize; border-left: none; border-top: none; width: 12px; height: 12px; border-width: 3px; border-color: #000; background: transparent; }
+
+        /* Selection Handles */
+        .resize-handle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ffffff;
+            border: 1.5px solid #c43e1c;
+            border-radius: 2px;
+            z-index: 30;
+        }
+        .nw { top: -5px; left: -5px; cursor: nwse-resize; }
+        .ne { top: -5px; right: -5px; cursor: nesw-resize; }
+        .sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+        .se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+        .n  { top: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+        .s  { bottom: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+        .w  { top: 50%; left: -5px; transform: translateY(-50%); cursor: ew-resize; }
+        .e  { top: 50%; right: -5px; transform: translateY(-50%); cursor: ew-resize; }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- TOP TITLE BAR -->
+    <header class="bg-office-red text-white flex items-center justify-between px-4 py-1.5 text-xs shadow-sm select-none">
+        <div class="flex items-center space-x-3">
+            <i class="fa-solid fa-file-powerpoint text-lg"></i>
+            <span class="font-medium tracking-wide">Презентація1 - PowerPoint (Інтерактивна вправа)</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <span class="bg-white/20 px-2 py-0.5 rounded text-[11px]">Навчальний режим</span>
+            <button onclick="resetExercise()" class="hover:bg-white/20 p-1 rounded transition" title="Скинути все">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- RIBBON NAVIGATION TABS -->
+    <nav class="bg-office-ribbonBg border-b border-office-border flex px-2 text-xs font-medium select-none">
+        <button class="px-4 py-2 text-gray-600 hover:bg-gray-200">Основне</button>
+        <button class="px-4 py-2 text-gray-600 hover:bg-gray-200">Вставка</button>
+        <button class="px-4 py-2 text-gray-600 hover:bg-gray-200">Конструктор</button>
+        <button class="px-4 py-2 text-gray-600 hover:bg-gray-200">Анімація</button>
+        <!-- Dynamic Format Tab -->
+        <button id="formatTabBtn" onclick="switchTab('format')" class="px-4 py-2 bg-office-red text-white font-semibold flex items-center gap-1 shadow-sm">
+            <i class="fa-solid fa-image text-xs"></i>
+            Формат зображення
+        </button>
+    </nav>
+
+    <!-- RIBBON TOOLBAR PANEL (IMAGE FORMAT) -->
+    <div id="ribbonToolbar" class="bg-white border-b border-office-border p-2 flex items-center gap-4 overflow-x-auto select-none shadow-sm min-h-[95px]">
+        
+        <!-- Group 1: Styles & Frames -->
+        <div class="flex flex-col border-r border-gray-200 pr-4">
+            <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Стилі зображень (Рамки)</span>
+            <div class="flex items-center gap-2">
+                <button onclick="applyFrame('none')" class="p-1 border border-gray-200 rounded hover:border-office-red flex flex-col items-center w-12" title="Без рамки">
+                    <div class="w-7 h-5 bg-gray-200 rounded-sm"></div>
+                    <span class="text-[9px] mt-1 text-gray-600">Скинути</span>
+                </button>
+                <button onclick="applyFrame('simple-black')" class="p-1 border border-gray-200 rounded hover:border-office-red flex flex-col items-center w-12" title="Проста рамка">
+                    <div class="w-7 h-5 border-2 border-black bg-gray-100"></div>
+                    <span class="text-[9px] mt-1 text-gray-600">Проста</span>
+                </button>
+                <button onclick="applyFrame('oval')" class="p-1 border border-gray-200 rounded hover:border-office-red flex flex-col items-center w-12" title="Овал / М'які крайки">
+                    <div class="w-7 h-5 border border-gray-300 bg-gray-100 rounded-full"></div>
+                    <span class="text-[9px] mt-1 text-gray-600">Овал</span>
+                </button>
+                <button onclick="applyFrame('circle')" class="p-1 border border-gray-200 rounded hover:border-office-red flex flex-col items-center w-12" title="Кругла рамка">
+                    <div class="w-5 h-5 border-2 border-blue-500 rounded-full bg-gray-100"></div>
+                    <span class="text-[9px] mt-1 text-gray-600">Круг</span>
+                </button>
+                <button onclick="applyFrame('shadow')" class="p-1 border border-gray-200 rounded hover:border-office-red flex flex-col items-center w-12" title="Тінь та рамка">
+                    <div class="w-7 h-5 bg-white border border-gray-300 shadow-md"></div>
+                    <span class="text-[9px] mt-1 text-gray-600">Тінь</span>
+                </button>
+                <button onclick="applyFrame('metal')" class="p-1 border border-gray-200 rounded hover:border-office-red flex flex-col items-center w-12" title="Подвійна рамка">
+                    <div class="w-7 h-5 border-4 border-double border-gray-500 bg-gray-100"></div>
+                    <span class="text-[9px] mt-1 text-gray-600">Подвійна</span>
+                </button>
+                <button onclick="applyFrame('perspective')" class="p-1 border border-gray-200 rounded hover:border-office-red flex flex-col items-center w-12" title="Перспектива">
+                    <div class="w-7 h-5 bg-gray-200 border border-gray-400 transform -skew-x-6 scale-90"></div>
+                    <span class="text-[9px] mt-1 text-gray-600">Перспект.</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Group 2: Artistic Effects -->
+        <div class="flex flex-col border-r border-gray-200 pr-4">
+            <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Колір та ефекти</span>
+            <div class="flex items-center gap-1.5">
+                <button onclick="applyEffect('grayscale')" class="p-1.5 border border-gray-200 rounded hover:bg-gray-50 flex flex-col items-center text-[11px] w-16" title="Чорно-біле">
+                    <i class="fa-solid fa-circle-half-stroke text-gray-700 text-sm mb-0.5"></i>
+                    <span>Ч/Б</span>
+                </button>
+                <button onclick="applyEffect('sepia')" class="p-1.5 border border-gray-200 rounded hover:bg-gray-50 flex flex-col items-center text-[11px] w-16" title="Сепія">
+                    <i class="fa-solid fa-sun text-amber-700 text-sm mb-0.5"></i>
+                    <span>Сепія</span>
+                </button>
+                <button onclick="applyEffect('brightness')" class="p-1.5 border border-gray-200 rounded hover:bg-gray-50 flex flex-col items-center text-[11px] w-16" title="Яскравість">
+                    <i class="fa-solid fa-lightbulb text-yellow-500 text-sm mb-0.5"></i>
+                    <span>Яскравість</span>
+                </button>
+                <button onclick="applyEffect('blur')" class="p-1.5 border border-gray-200 rounded hover:bg-gray-50 flex flex-col items-center text-[11px] w-16" title="Розмиття">
+                    <i class="fa-solid fa-[#000] fa-droplet text-blue-400 text-sm mb-0.5"></i>
+                    <span>Розмиття</span>
+                </button>
+                <button onclick="resetEffects()" class="p-1.5 border border-gray-200 rounded hover:bg-red-50 text-red-600 flex flex-col items-center text-[11px] w-16" title="Скинути ефекти">
+                    <i class="fa-solid fa-arrow-rotate-left text-sm mb-0.5"></i>
+                    <span>Скинути</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Group 3: Crop Tools -->
+        <div class="flex flex-col border-r border-gray-200 pr-4">
+            <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Розмір та обрізання</span>
+            <div class="flex items-center gap-2">
+                <button id="cropToggleBtn" onclick="toggleCropMode()" class="p-2 border border-gray-200 rounded hover:bg-orange-50 text-gray-700 flex flex-col items-center text-[11px] w-20" title="Увімкнути режим обрізання">
+                    <i class="fa-solid fa-crop-simple text-office-red text-base mb-0.5"></i>
+                    <span id="cropBtnText">Обрізати</span>
+                </button>
+                <div class="flex flex-col gap-1">
+                    <button onclick="applyAspectRatioCrop('1:1')" class="px-2 py-0.5 text-[10px] bg-gray-100 hover:bg-gray-200 rounded text-gray-700">Пропорція 1:1</button>
+                    <button onclick="applyAspectRatioCrop('16:9')" class="px-2 py-0.5 text-[10px] bg-gray-100 hover:bg-gray-200 rounded text-gray-700">Пропорція 16:9</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info / Selected Item Status -->
+        <div class="flex flex-col justify-center text-xs text-gray-500 pl-2">
+            <div>Обраний об'єкт: <span id="selectedImgName" class="font-semibold text-gray-800">Нічого не обрано</span></div>
+            <div class="text-[11px] text-gray-400">Натисніть на зображення на слайді для редагування</div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- LEFT SIDEBAR: SLIDE THUMBNAILS -->
+        <aside class="w-48 bg-gray-200 border-r border-office-border p-3 flex flex-col items-center select-none hidden sm:flex">
+            <div class="text-[11px] font-semibold text-gray-500 mb-2 w-full text-left">Слайди</div>
+            
+            <!-- Active Slide Thumbnail -->
+            <div class="w-full bg-white border-2 border-office-red rounded shadow-md p-1 relative cursor-pointer">
+                <span class="absolute -left-5 top-1 text-xs font-bold text-gray-600">1</span>
+                <div class="w-full h-24 bg-white border border-gray-200 flex flex-col items-center justify-center p-1 overflow-hidden relative">
+                    <!-- Miniature preview -->
+                    <div class="w-8 h-6 bg-blue-100 rounded mb-1 border border-blue-300"></div>
+                    <div class="w-10 h-6 bg-green-100 rounded border border-green-300"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER CANVAS: POWERPOINT SLIDE -->
+        <main class="flex-1 bg-gray-300 p-4 sm:p-8 flex items-center justify-center overflow-auto relative" id="canvasContainer">
+            
+            <!-- SLIDE BOARD (16:9 aspect ratio simulated) -->
+            <div id="slideCanvas" class="w-[900px] h-[520px] bg-white shadow-2xl relative overflow-hidden rounded-sm border border-gray-300">
+                
+                <!-- Slide Title Header -->
+                <div class="absolute top-6 left-8 text-2xl font-bold text-gray-800 tracking-tight select-none">
+                    Галерея зображень та стилів
+                </div>
+
+                <!-- IMAGE 1: Nature / Landscape -->
+                <div id="imgWrapper1" class="img-wrapper absolute top-24 left-8 w-60 h-44 cursor-move" onclick="selectImage('imgWrapper1', event)" style="z-index: 10;">
+                    <img id="img1" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80" 
+                         alt="Природа" 
+                         onerror="this.src='https://placehold.co/600x400/22c55e/ffffff?text=Природа'"
+                         class="w-full h-full object-cover transition-all duration-200 pointer-events-none">
+                </div>
+
+                <!-- IMAGE 2: Art / Cat -->
+                <div id="imgWrapper2" class="img-wrapper absolute top-24 left-72 w-56 h-44 cursor-move" onclick="selectImage('imgWrapper2', event)" style="z-index: 10;">
+                    <img id="img2" src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&auto=format&fit=crop&q=80" 
+                         alt="Кіт" 
+                         onerror="this.src='https://placehold.co/600x400/3b82f6/ffffff?text=Тварина'"
+                         class="w-full h-full object-cover transition-all duration-200 pointer-events-none">
+                </div>
+
+                <!-- IMAGE 3: Architecture / Landmark -->
+                <div id="imgWrapper3" class="img-wrapper absolute top-24 left-[530px] w-64 h-44 cursor-move" onclick="selectImage('imgWrapper3', event)" style="z-index: 10;">
+                    <img id="img3" src="https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600&auto=format&fit=crop&q=80" 
+                         alt="Архітектура" 
+                         onerror="this.src='https://placehold.co/600x400/f59e0b/ffffff?text=Архітектура'"
+                         class="w-full h-full object-cover transition-all duration-200 pointer-events-none">
+                </div>
+
+                <!-- Slide Footer Info -->
+                <div class="absolute bottom-4 left-8 text-xs text-gray-400">
+                    Урок інформатики • Практична вправа: Форматоване зображення
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT FLOATING PANEL: STUDENT TASK CHECKLIST -->
+        <div id="taskPanel" class="absolute top-4 right-4 w-80 bg-white/95 backdrop-blur-md rounded-xl shadow-2xl border border-gray-200 overflow-hidden z-50 transition-all duration-300">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-office-red to-office-darkRed text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-semibold text-sm">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Завдання для учнів</span>
+                </div>
+                <button onclick="toggleTaskPanel()" class="text-white/80 hover:text-white text-xs">
+                    <i id="taskToggleIcon" class="fa-solid fa-chevron-up"></i>
+                </button>
+            </div>
+
+            <!-- Tasks Container -->
+            <div id="taskContent" class="p-4 space-y-3.5 text-xs max-h-[70vh] overflow-y-auto">
+                <p class="text-gray-500 mb-2">Виконайте наступні дії зі світлинами на слайді:</p>
+
+                <!-- Task 1 -->
+                <div id="task1" class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-100 bg-gray-50 transition">
+                    <div id="check1" class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0 mt-0.5 bg-white text-transparent">
+                        <i class="fa-solid fa-check text-[10px]"></i>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-gray-800">Завдання 1:</span>
+                        <p class="text-gray-600 mt-0.5">Застосуйте <span class="font-medium text-office-red">кругла</span> або <span class="font-medium text-office-red">овальна</span> рамку до <b>першого</b> зображення (Природа).</p>
+                    </div>
+                </div>
+
+                <!-- Task 2 -->
+                <div id="task2" class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-100 bg-gray-50 transition">
+                    <div id="check2" class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0 mt-0.5 bg-white text-transparent">
+                        <i class="fa-solid fa-check text-[10px]"></i>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-gray-800">Завдання 2:</span>
+                        <p class="text-gray-600 mt-0.5">Зробіть <b>друге</b> зображення (Кіт) <span class="font-medium text-office-red">чорно-білим</span> або збільште його <span class="font-medium text-office-red">яскравість</span>.</p>
+                    </div>
+                </div>
+
+                <!-- Task 3 -->
+                <div id="task3" class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-100 bg-gray-50 transition">
+                    <div id="check3" class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0 mt-0.5 bg-white text-transparent">
+                        <i class="fa-solid fa-check text-[10px]"></i>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-gray-800">Завдання 3:</span>
+                        <p class="text-gray-600 mt-0.5">Обріжте <b>третє</b> зображення (Архітектура) за допомогою інструменту <span class="font-medium text-office-red font-semibold">«Обрізання»</span> або пропорції.</p>
+                    </div>
+                </div>
+
+                <!-- Completion Banner -->
+                <div id="successBanner" class="hidden mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-center">
+                    <div class="text-green-600 text-2xl mb-1"><i class="fa-solid fa-trophy"></i></div>
+                    <div class="font-bold text-green-800 text-sm">Чудова робота!</div>
+                    <p class="text-green-700 text-[11px] mt-1">Ви успішно засвоїли тему «Формат зображення» в PowerPoint!</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FOOTER STATUS BAR -->
+    <footer class="bg-office-red text-white text-[11px] px-4 py-1 flex justify-between items-center select-none">
+        <div class="flex items-center gap-4">
+            <span>Слайд 1 з 1</span>
+            <span class="hidden sm:inline">|  Українська</span>
+        </div>
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-minus cursor-pointer"></i>
+            <div class="w-20 bg-white/30 h-1.5 rounded-full relative">
+                <div class="w-12 bg-white h-full rounded-full"></div>
+            </div>
+            <i class="fa-solid fa-plus cursor-pointer"></i>
+            <span class="ml-1">100%</span>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPT LOGIC -->
+    <script>
+        // State tracking
+        let activeImgWrapperId = null;
+        let isCropMode = false;
+        
+        // Track task completion
+        const taskState = {
+            task1: false,
+            task2: false,
+            task3: false
+        };
+
+        // Image attributes tracking
+        const imagesData = {
+            imgWrapper1: { frame: 'none', effect: 'none', cropped: false },
+            imgWrapper2: { frame: 'none', effect: 'none', cropped: false },
+            imgWrapper3: { frame: 'none', effect: 'none', cropped: false }
+        };
+
+        // DOM Loaded Init
+        window.onload = function() {
+            // Deselect on clicking empty slide area
+            document.getElementById('slideCanvas').addEventListener('click', function(e) {
+                if (e.target.id === 'slideCanvas') {
+                    deselectAll();
+                }
+            });
+
+            // Initialize Draggable for images
+            makeImagesDraggable();
+        };
+
+        // Select Image on Click
+        function selectImage(wrapperId, event) {
+            if (event) event.stopPropagation();
+
+            if (activeImgWrapperId === wrapperId) return;
+
+            deselectAll();
+
+            activeImgWrapperId = wrapperId;
+            const wrapper = document.getElementById(wrapperId);
+            wrapper.classList.add('ring-2', 'ring-office-red');
+
+            // Attach handles
+            addSelectionHandles(wrapper);
+
+            // Update toolbar status
+            const names = {
+                'imgWrapper1': 'Світлина 1 (Природа)',
+                'imgWrapper2': 'Світлина 2 (Кіт)',
+                'imgWrapper3': 'Світлина 3 (Архітектура)'
+            };
+            document.getElementById('selectedImgName').innerText = names[wrapperId] || 'Зображення';
+        }
+
+        // Deselect All Images
+        function deselectAll() {
+            activeImgWrapperId = null;
+            document.getElementById('selectedImgName').innerText = 'Нічого не обрано';
+            
+            // Remove crop mode if active
+            if (isCropMode) {
+                toggleCropMode();
+            }
+
+            document.querySelectorAll('.img-wrapper').forEach(wrapper => {
+                wrapper.classList.remove('ring-2', 'ring-office-red');
+                // Remove handles
+                wrapper.querySelectorAll('.resize-handle, .crop-handle, .crop-overlay').forEach(el => el.remove());
+            });
+        }
+
+        // Add Resize Handles to selected wrapper
+        function addSelectionHandles(wrapper) {
+            // Ensure no duplicate handles
+            wrapper.querySelectorAll('.resize-handle').forEach(el => el.remove());
+
+            const positions = ['nw', 'ne', 'sw', 'se', 'n', 's', 'w', 'e'];
+            positions.forEach(pos => {
+                const handle = document.createElement('div');
+                handle.className = `resize-handle ${pos}`;
+                handle.addEventListener('mousedown', (e) => initResize(e, wrapper, pos));
+                wrapper.appendChild(handle);
+            });
+        }
+
+        // Apply Frame / Style
+        function applyFrame(frameType) {
+            if (!activeImgWrapperId) {
+                alert("Будь ласка, спочатку оберіть зображення на слайді!");
+                return;
+            }
+
+            const img = document.getElementById(activeImgWrapperId).querySelector('img');
+            
+            // Clear current frame classes
+            img.className = "w-full h-full object-cover transition-all duration-200 pointer-events-none";
+
+            // Apply selected frame
+            if (frameType !== 'none') {
+                img.classList.add(`frame-${frameType}`);
+            }
+
+            // Save state
+            imagesData[activeImgWrapperId].frame = frameType;
+
+            // Check Task 1 Verification
+            if (activeImgWrapperId === 'imgWrapper1' && (frameType === 'circle' || frameType === 'oval')) {
+                taskState.task1 = true;
+                updateTaskUI(1);
+            }
+        }
+
+        // Apply Artistic Effects
+        function applyEffect(effectType) {
+            if (!activeImgWrapperId) {
+                alert("Будь ласка, спочатку оберіть зображення на слайді!");
+                return;
+            }
+
+            const img = document.getElementById(activeImgWrapperId).querySelector('img');
+            
+            // Reset existing filter styling
+            img.style.filter = '';
+
+            switch (effectType) {
+                case 'grayscale':
+                    img.style.filter = 'grayscale(100%)';
+                    break;
+                case 'sepia':
+                    img.style.filter = 'sepia(100%)';
+                    break;
+                case 'brightness':
+                    img.style.filter = 'brightness(140%) contrast(110%)';
+                    break;
+                case 'blur':
+                    img.style.filter = 'blur(4px)';
+                    break;
+            }
+
+            // Save state
+            imagesData[activeImgWrapperId].effect = effectType;
+
+            // Check Task 2 Verification
+            if (activeImgWrapperId === 'imgWrapper2' && (effectType === 'grayscale' || effectType === 'brightness')) {
+                taskState.task2 = true;
+                updateTaskUI(2);
+            }
+        }
+
+        // Reset Effects
+        function resetEffects() {
+            if (!activeImgWrapperId) return;
+            const img = document.getElementById(activeImgWrapperId).querySelector('img');
+            img.style.filter = 'none';
+            imagesData[activeImgWrapperId].effect = 'none';
+        }
+
+        // Toggle Crop Mode
+        function toggleCropMode() {
+            if (!activeImgWrapperId) {
+                alert("Будь ласка, оберіть зображення для обрізання!");
+                return;
+            }
+
+            const wrapper = document.getElementById(activeImgWrapperId);
+            const cropBtn = document.getElementById('cropToggleBtn');
+            const cropText = document.getElementById('cropBtnText');
+
+            isCropMode = !isCropMode;
+
+            if (isCropMode) {
+                cropBtn.classList.add('bg-orange-100', 'border-office-red');
+                cropText.innerText = "Завершити";
+
+                // Add crop handles & mask overlay
+                const overlay = document.createElement('div');
+                overlay.className = 'crop-overlay';
+                wrapper.appendChild(overlay);
+
+                ['tl', 'tr', 'bl', 'br'].forEach(pos => {
+                    const ch = document.createElement('div');
+                    ch.className = `crop-handle crop-handle-${pos}`;
+                    wrapper.appendChild(ch);
+                });
+            } else {
+                cropBtn.classList.remove('bg-orange-100', 'border-office-red');
+                cropText.innerText = "Обрізати";
+
+                // Remove crop handles
+                wrapper.querySelectorAll('.crop-overlay, .crop-handle').forEach(el => el.remove());
+
+                // Mark image as cropped
+                imagesData[activeImgWrapperId].cropped = true;
+
+                // Check Task 3 Verification
+                if (activeImgWrapperId === 'imgWrapper3') {
+                    taskState.task3 = true;
+                    updateTaskUI(3);
+                }
+            }
+        }
+
+        // Aspect Ratio Crop Preset
+        function applyAspectRatioCrop(ratio) {
+            if (!activeImgWrapperId) {
+                alert("Будь ласка, спочатку оберіть зображення!");
+                return;
+            }
+
+            const wrapper = document.getElementById(activeImgWrapperId);
+            let currentWidth = wrapper.offsetWidth;
+
+            if (ratio === '1:1') {
+                wrapper.style.height = `${currentWidth}px`;
+            } else if (ratio === '16:9') {
+                wrapper.style.height = `${Math.round(currentWidth * 9 / 16)}px`;
+            }
+
+            imagesData[activeImgWrapperId].cropped = true;
+
+            // Check Task 3 Verification
+            if (activeImgWrapperId === 'imgWrapper3') {
+                taskState.task3 = true;
+                updateTaskUI(3);
+            }
+        }
+
+        // Dragging Logic for Slide Images
+        function makeImagesDraggable() {
+            const wrappers = document.querySelectorAll('.img-wrapper');
+            let isDragging = false;
+            let startX, startY, initialLeft, initialTop;
+
+            wrappers.forEach(wrapper => {
+                wrapper.addEventListener('mousedown', (e) => {
+                    if (e.target.classList.contains('resize-handle') || e.target.classList.contains('crop-handle')) return;
+
+                    isDragging = true;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    initialLeft = wrapper.offsetLeft;
+                    initialTop = wrapper.offsetTop;
+
+                    function onMouseMove(e) {
+                        if (!isDragging) return;
+                        const dx = e.clientX - startX;
+                        const dy = e.clientY - startY;
+
+                        wrapper.style.left = `${initialLeft + dx}px`;
+                        wrapper.style.top = `${initialTop + dy}px`;
+                    }
+
+                    function onMouseUp() {
+                        isDragging = false;
+                        document.removeEventListener('mousemove', onMouseMove);
+                        document.removeEventListener('mouseup', onMouseUp);
+                    }
+
+                    document.addEventListener('mousemove', onMouseMove);
+                    document.addEventListener('mouseup', onMouseUp);
+                });
+            });
+        }
+
+        // Resizing Logic for Handles
+        function initResize(e, wrapper, direction) {
+            e.stopPropagation();
+            let startX = e.clientX;
+            let startY = e.clientY;
+            let startWidth = parseInt(document.defaultView.getComputedStyle(wrapper).width, 10);
+            let startHeight = parseInt(document.defaultView.getComputedStyle(wrapper).height, 10);
+            let startLeft = wrapper.offsetLeft;
+            let startTop = wrapper.offsetTop;
+
+            function doDrag(e) {
+                let dx = e.clientX - startX;
+                let dy = e.clientY - startY;
+
+                if (direction.includes('e')) wrapper.style.width = (startWidth + dx) + 'px';
+                if (direction.includes('s')) wrapper.style.height = (startHeight + dy) + 'px';
+                if (direction.includes('w')) {
+                    wrapper.style.width = (startWidth - dx) + 'px';
+                    wrapper.style.left = (startLeft + dx) + 'px';
+                }
+                if (direction.includes('n')) {
+                    wrapper.style.height = (startHeight - dy) + 'px';
+                    wrapper.style.top = (startTop + dy) + 'px';
+                }
+            }
+
+            function stopDrag() {
+                document.removeEventListener('mousemove', doDrag);
+                document.removeEventListener('mouseup', stopDrag);
+            }
+
+            document.addEventListener('mousemove', doDrag);
+            document.addEventListener('mouseup', stopDrag);
+        }
+
+        // Update Task UI Checklist
+        function updateTaskUI(taskNumber) {
+            const taskCard = document.getElementById(`task${taskNumber}`);
+            const checkIcon = document.getElementById(`check${taskNumber}`);
+
+            if (taskState[`task${taskNumber}`]) {
+                taskCard.classList.remove('bg-gray-50', 'border-gray-100');
+                taskCard.classList.add('bg-green-50', 'border-green-200');
+                
+                checkIcon.classList.remove('border-gray-300', 'bg-white', 'text-transparent');
+                checkIcon.classList.add('border-green-500', 'bg-green-500', 'text-white');
+            }
+
+            // Check All Tasks Completed
+            if (taskState.task1 && taskState.task2 && taskState.task3) {
+                document.getElementById('successBanner').classList.remove('hidden');
+            }
+        }
+
+        // Toggle Task Floating Window
+        function toggleTaskPanel() {
+            const content = document.getElementById('taskContent');
+            const icon = document.getElementById('taskToggleIcon');
+
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.className = 'fa-solid fa-chevron-up';
+            } else {
+                content.classList.add('hidden');
+                icon.className = 'fa-solid fa-chevron-down';
+            }
+        }
+
+        // Switch Tab UI Demo
+        function switchTab(tabName) {
+            // Simulated active tab switch
+            console.log("Tab selected: " + tabName);
+        }
+
+        // Reset Entire Exercise
+        function resetExercise() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
