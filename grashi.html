@@ -1,0 +1,356 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Фейк чи факт</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Інтерактивна гра-вправа українською для учнів 8 класу про штучний інтелект: 12 ситуацій, у кожній потрібно визначити, правдива чи фейкова інформація від ШІ (історія інформатики, підмінені імена, таблиці, блок-схема, код). Кнопка перевірки під кожним завданням і загальний бал в кінці. Схоже на квіз або тест на фактчекінг.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: одна колонка 720px, стрічка прогресу прилипає зверху, кожна ситуація — «картка експертизи» з вердиктом-штампом */
+:root{
+  --bg:#EEF1F5; --surface:#FFFFFF; --ink:#111827; --muted:#5A6577; --line:#D7DDE6;
+  --accent:#1D4ED8; --accent-ink:#FFFFFF; --soft:#E6ECF8;
+  --ok:#0F7A55; --ok-bg:#DFF3EA; --bad:#B42318; --bad-bg:#FCE6E3;
+  --font-display:'Unbounded','Onest',system-ui,sans-serif;
+  --font-body:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D121A; --surface:#161D28; --ink:#E8ECF2; --muted:#9AA5B8; --line:#2A3445;
+    --accent:#7DA2FF; --accent-ink:#0D121A; --soft:#1C2740;
+    --ok:#4CC38A; --ok-bg:#12332A; --bad:#FF8577; --bad-bg:#3A1B19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D121A; --surface:#161D28; --ink:#E8ECF2; --muted:#9AA5B8; --line:#2A3445;
+  --accent:#7DA2FF; --accent-ink:#0D121A; --soft:#1C2740;
+  --ok:#4CC38A; --ok-bg:#12332A; --bad:#FF8577; --bad-bg:#3A1B19;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 56px; margin:0;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:720px;margin:0 auto}
+header.intro{padding:32px 0 20px}
+.kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:60ch}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.rules li{background:var(--soft);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:14px}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.bar-row{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.bar-row b{color:var(--ink);font-weight:600}
+.track{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);transition:width .3s ease}
+
+main{display:flex;flex-direction:column;gap:28px;padding-top:24px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.case-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.num{font-family:var(--font-display);font-size:13px;font-weight:500}
+.tag{font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.msg{max-width:92%;padding:10px 14px;border-radius:14px;font-size:15.5px;min-width:0;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.msg.ai .who{display:block;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.msg a,.msg .url{font-family:var(--font-mono);font-size:13px;color:var(--accent);word-break:break-all}
+.shot{margin:0 0 16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.shot svg{display:block;width:100%;height:auto}
+.shot figcaption{font-size:13px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.q{font-weight:600;margin:0 0 10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choice span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:2px solid var(--line);border-radius:10px;font-weight:600;background:var(--surface);transition:border-color .15s,background .15s}
+.choice input:checked + span{border-color:var(--accent);background:var(--soft)}
+.choice input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.choice input:disabled{cursor:default}
+.choice.is-right span{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.choice.is-wrong span{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.actions{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button.check{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:11px 22px;cursor:pointer;min-height:44px}
+button.check:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+button.check:focus-visible,button.again:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted)}
+.verdict{margin-top:16px;border-radius:10px;padding:14px 16px}
+.verdict.ok{background:var(--ok-bg)}
+.verdict.bad{background:var(--bad-bg)}
+.verdict h3{margin:0 0 6px;font-family:var(--font-display);font-size:15px;font-weight:700}
+.verdict.ok h3{color:var(--ok)}
+.verdict.bad h3{color:var(--bad)}
+.verdict p{margin:0 0 6px;font-size:15px}
+.verdict p:last-child{margin:0}
+.verdict .truth{font-family:var(--font-mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+
+.result{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:28px 22px;margin-top:8px;scroll-margin-top:90px}
+.result[hidden]{display:none}
+.score{font-family:var(--font-display);font-weight:700;font-size:clamp(48px,14vw,80px);line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.score small{font-size:.4em;color:var(--muted);font-weight:500}
+.rank{font-family:var(--font-display);font-size:18px;margin:0 0 10px}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.dots a{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
+.dots a.ok{background:var(--ok-bg);color:var(--ok)}
+.dots a.bad{background:var(--bad-bg);color:var(--bad)}
+.tips{margin:14px 0 0;padding-left:20px}
+.tips li{margin-bottom:6px}
+button.again{font:inherit;font-weight:600;margin-top:18px;background:transparent;color:var(--accent);border:2px solid var(--accent);border-radius:10px;padding:10px 20px;cursor:pointer;min-height:44px}
+@media (max-width:480px){.choices{grid-template-columns:1fr}.case{padding:16px}}
+@media (prefers-reduced-motion:reduce){.fill,.choice span{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <p class="kicker">Інформатика · 8 клас</p>
+    <h1>Фейк чи факт: перевіряємо ШІ</h1>
+    <p class="lead">Штучний інтелект пише впевнено, навіть коли помиляється. У кожній із 12 ситуацій відповідь або картинку створив ШІ. Вирішіть, чи можна їй вірити, і натисніть «Перевірити».</p>
+    <ul class="rules">
+      <li>12 ситуацій</li>
+      <li>Відповідь у кожній можна перевірити лише один раз</li>
+      <li>Підсумковий бал з'явиться в кінці</li>
+    </ul>
+  </header>
+
+  <div class="bar" role="status" aria-live="polite">
+    <div class="bar-row"><span>Перевірено: <b id="doneCount">0</b> з 12</span><span>Бали: <b id="scoreNow">0</b></span></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </div>
+
+  <main id="cases"></main>
+
+  <section class="result" id="result" hidden aria-live="polite">
+    <p class="kicker">Ваш результат</p>
+    <p class="score"><span id="finalScore">0</span><small> / 12</small></p>
+    <p class="rank" id="rank"></p>
+    <p id="rankText" style="margin:0;color:var(--muted)"></p>
+    <div class="dots" id="dots" aria-label="Результати за ситуаціями"></div>
+    <strong>Як перевіряти відповіді ШІ</strong>
+    <ul class="tips">
+      <li>Порівняйте ім'я, дату й назву з другим джерелом: підручником, енциклопедією, сайтом установи.</li>
+      <li>Якщо є розрахунок, код чи таблиця, перерахуйте самі.</li>
+      <li>Дуже точні числа, номери сторінок і посилання без перевірки можуть бути вигаданими.</li>
+      <li>Для свіжих подій користуйтеся новинами, а не лише чат-ботом.</li>
+    </ul>
+    <button class="again" id="again" type="button">Зіграти ще раз</button>
+  </section>
+</div>
+
+<script>
+/* ---------- SVG-«скриншоти» ---------- */
+var FONT = "font-family=\"Onest, Arial, sans-serif\"";
+function tableSvg(title, head, rows, id){
+  var h = 96 + rows.length*38, out = '';
+  out += '<svg viewBox="0 0 560 '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+title+'">';
+  out += '<rect width="560" height="'+h+'" fill="#ffffff"/>';
+  out += '<rect width="560" height="34" fill="#EEF1F6"/><circle cx="18" cy="17" r="5" fill="#F0817A"/><circle cx="36" cy="17" r="5" fill="#F2C55C"/><circle cx="54" cy="17" r="5" fill="#6CC48A"/>';
+  out += '<text x="280" y="22" text-anchor="middle" '+FONT+' font-size="12" fill="#5A6577">'+title+'</text>';
+  out += '<rect x="30" y="52" width="500" height="34" fill="#DDE6F6"/>';
+  out += '<text x="50" y="74" '+FONT+' font-size="14" font-weight="600" fill="#1B2430">'+head[0]+'</text>';
+  out += '<text x="300" y="74" '+FONT+' font-size="14" font-weight="600" fill="#1B2430">'+head[1]+'</text>';
+  rows.forEach(function(r,i){
+    var y = 86 + i*38;
+    out += '<line x1="30" y1="'+(y+38)+'" x2="530" y2="'+(y+38)+'" stroke="#D5DCE6"/>';
+    out += '<text x="50" y="'+(y+24)+'" font-family="JetBrains Mono, monospace" font-size="15" fill="#1B2430">'+r[0]+'</text>';
+    out += '<text x="300" y="'+(y+24)+'" font-family="JetBrains Mono, monospace" font-size="15" fill="#1B2430">'+r[1]+'</text>';
+  });
+  out += '</svg>';
+  return out;
+}
+var SVG_BIN = tableSvg('Системи числення · картка 2', ['Двійкове число','Десяткове число'],
+  [['110₂','6'],['1001₂','9'],['10110₂','24'],['11111₂','31'],['100000₂','32']], 'bin');
+var SVG_UNITS = tableSvg('Одиниці вимірювання даних · картка 5', ['Одиниця','Дорівнює'],
+  [['1 байт','8 біт'],['1 Кбайт','1024 байти'],['1 Мбайт','1024 Кбайт'],['1 Гбайт','1024 Мбайт']], 'units');
+
+var SVG_FLOW = (function(){
+  var f = FONT, s = '';
+  s += '<svg viewBox="0 0 560 370" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Блок-схема: перевірка числа на парність">';
+  s += '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1B2430"/></marker></defs>';
+  s += '<rect width="560" height="370" fill="#ffffff"/>';
+  s += '<g stroke="#1B2430" stroke-width="1.6" fill="#EAF0FB">';
+  s += '<rect x="220" y="14" width="120" height="34" rx="17"/>';
+  s += '<polygon points="245,78 345,78 315,112 215,112"/>';
+  s += '<polygon points="280,143 370,185 280,227 190,185"/>';
+  s += '<rect x="40" y="250" width="140" height="40"/><rect x="380" y="250" width="140" height="40"/>';
+  s += '<rect x="220" y="322" width="120" height="34" rx="17"/>';
+  s += '</g>';
+  s += '<g stroke="#1B2430" stroke-width="1.6" fill="none" marker-end="url(#arr)">';
+  s += '<path d="M280 48V78"/><path d="M280 112V143"/>';
+  s += '<path d="M190 185H110V250"/><path d="M370 185H450V250"/>';
+  s += '<path d="M110 290V339H220"/><path d="M450 290V339H340"/>';
+  s += '</g>';
+  s += '<g '+f+' font-size="14" fill="#1B2430" text-anchor="middle">';
+  s += '<text x="280" y="36">Початок</text><text x="280" y="100">Ввести n</text>';
+  s += '<text x="280" y="190">n mod 2 = 0 ?</text>';
+  s += '<text x="110" y="275">Вивести «парне»</text><text x="450" y="275">Вивести «непарне»</text>';
+  s += '<text x="280" y="344">Кінець</text>';
+  s += '<text x="148" y="176" font-weight="600">Так</text><text x="412" y="176" font-weight="600">Ні</text>';
+  s += '</g></svg>';
+  return s;
+})();
+
+var SVG_CODE = (function(){
+  var m = 'font-family="JetBrains Mono, monospace" font-size="17"';
+  var s = '<svg viewBox="0 0 560 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Фрагмент коду Python">';
+  s += '<rect width="560" height="170" fill="#1E2430"/>';
+  s += '<rect width="560" height="34" fill="#2A3140"/><circle cx="18" cy="17" r="5" fill="#F0817A"/><circle cx="36" cy="17" r="5" fill="#F2C55C"/><circle cx="54" cy="17" r="5" fill="#6CC48A"/>';
+  s += '<text x="280" y="22" text-anchor="middle" font-family="Onest, Arial, sans-serif" font-size="12" fill="#9AA5B8">lesson_loop.py</text>';
+  s += '<text x="22" y="76" '+m+' fill="#5E6A80">1</text><text x="22" y="108" '+m+' fill="#5E6A80">2</text>';
+  s += '<text x="56" y="76" '+m+'><tspan fill="#C792EA">for</tspan><tspan fill="#E6EAF2"> i </tspan><tspan fill="#C792EA">in</tspan><tspan fill="#82AAFF"> range</tspan><tspan fill="#E6EAF2">(</tspan><tspan fill="#F78C6C">1</tspan><tspan fill="#E6EAF2">, </tspan><tspan fill="#F78C6C">5</tspan><tspan fill="#E6EAF2">):</tspan></text>';
+  s += '<text x="56" y="108" '+m+' xml:space="preserve"><tspan fill="#82AAFF">    print</tspan><tspan fill="#E6EAF2">(i, end=</tspan><tspan fill="#C3E88D">" "</tspan><tspan fill="#E6EAF2">)</tspan></text>';
+  s += '</svg>';
+  return s;
+})();
+
+/* ---------- Дані ситуацій ---------- */
+var CASES = [
+ { tag:'Історія програмування', q:'Чи правдива відповідь ШІ?', truth:true,
+   chat:[['user','Хто написав першу в історії програму для обчислювальної машини?'],
+         ['ai','Першим опублікованим алгоритмом для машини вважають програму Ади Лавлейс (1843 р.). У примітках до статті про Аналітичну машину Чарльза Беббіджа вона описала послідовність дій для обчислення чисел Бернуллі.']],
+   why:['Це правда. Ада Лавлейс опублікувала цей алгоритм у 1843 році, тож її часто називають авторкою першої програми.','Не кожна відповідь ШІ — помилка. Але правдивість варто підтверджувати другим джерелом.'] },
+
+ { tag:'Автори мов програмування', q:'Чи правдива відповідь ШІ?', truth:false,
+   chat:[['user','Хто створив мову програмування C?'],
+         ['ai','Мову C на початку 1970-х років у лабораторії Bell Labs створив Б\'ярне Страуструп. Вона стала основою для багатьох пізніших мов програмування.']],
+   why:['Це фейк. Мову C створив Денніс Рітчі (Dennis Ritchie) у Bell Labs. Б\'ярне Страуструп створив C++ на початку 1980-х.','ШІ часто змішує пов\'язані імена й назви: C і C++ стоять поруч в одному тексті, і модель підставила не те прізвище.'] },
+
+ { tag:'Системи числення · зображення', q:'Чи правильні всі значення в таблиці?', truth:false,
+   media:SVG_BIN, cap:'Картка від ШІ-помічника для підготовки до контрольної.',
+   why:['Це фейк. У рядку з числом 10110₂ помилка: 1·16 + 0·8 + 1·4 + 1·2 + 0·1 = 22, а не 24.','Таблиця охайна й виглядає як із підручника. Це не гарантує, що числа в ній пораховано правильно. Розрахунки варто перевіряти самостійно.'] },
+
+ { tag:'Алгоритми · зображення', q:'Чи правильно побудована блок-схема?', truth:true,
+   media:SVG_FLOW, cap:'Блок-схема, створена ШІ: перевірка числа на парність.',
+   why:['Це правда. Якщо остача від ділення на 2 дорівнює 0, число парне («Так»). В іншому випадку воно непарне («Ні»). Обидві гілки сходяться в блоці «Кінець».','Коли перевіряєте схему, пройдіть її з конкретним числом, наприклад 7 і 10.'] },
+
+ { tag:'Історія штучного інтелекту', q:'Чи правдива відповідь ШІ?', truth:true,
+   chat:[['user','Коли комп\'ютер уперше переміг чемпіона світу з шахів?'],
+         ['ai','У травні 1997 року суперкомп\'ютер IBM Deep Blue виграв матч із шести партій у чемпіона світу Гаррі Каспарова з рахунком 3,5 : 2,5.']],
+   why:['Це правда. У першому матчі 1996 року Каспаров виграв, а в матчі-реванші 1997 року переміг Deep Blue.','Подібні відповіді легко «зламати» підміною одного прізвища чи року, тому дрібниці теж варто перевіряти.'] },
+
+ { tag:'Джерела інформації', q:'Чи можна довіряти цій відповіді?', truth:false,
+   chat:[['user','Скільки українських підлітків проводять в інтернеті понад 5 годин на день? Дай джерело.'],
+         ['ai','За дослідженням Київського інституту цифрової освіти «Підлітки в мережі» (2022, с. 47), таких підлітків 68,4 %. Повний звіт: <span class="url">kids-digital.ua/report-2022.pdf</span>']],
+   why:['Це фейк. Інститут, дослідження й посилання вигадані для цієї вправи, але справжні чат-боти теж створюють такі «джерела». Це називають галюцинацією.','Тривожні ознаки: дуже точне число, номер сторінки й посилання, яке ніхто не перевірив. Відкривайте посилання й шукайте дослідження самі.'] },
+
+ { tag:'Програмування · зображення', q:'Чи правильне пояснення ШІ?', truth:false,
+   media:SVG_CODE, cap:'Фрагмент коду мовою Python.',
+   after:[['ai','Ця програма виведе числа від 1 до 5 в один рядок: 1 2 3 4 5.']],
+   why:['Це фейк. Функція range(1, 5) дає числа від 1 до 4, бо кінцеве значення не входить у діапазон. Програма виведе: 1 2 3 4.','Пояснення ШІ звучало природно. Код найкраще перевіряти, запустивши його самостійно.'] },
+
+ { tag:'Історія штучного інтелекту', q:'Чи правдива відповідь ШІ?', truth:true,
+   chat:[['user','Хто вигадав термін «штучний інтелект»?'],
+         ['ai','Термін запропонував Джон Маккарті. Він використав його в заявці на Дартмутський літній семінар, який відбувся 1956 року і вважається початком штучного інтелекту як наукової галузі.']],
+   why:['Це правда. Заявку подали 1955 року, а сам семінар у Дартмутському коледжі пройшов улітку 1956 року.'] },
+
+ { tag:'Історія комп\'ютерів в Україні', q:'Чи правдива відповідь ШІ?', truth:false,
+   chat:[['user','Хто створив першу електронну обчислювальну машину в Україні?'],
+         ['ai','МЕСМ, першу в континентальній Європі електронну обчислювальну машину, створила група під керівництвом Сергія Корольова в Києві. Її запустили 1950 року.']],
+   why:['Це фейк. МЕСМ створила група під керівництвом Сергія Лебедєва в Києві (1950 рік). Сергій Корольов відомий як конструктор ракетно-космічної техніки.','Місто, рік і назва правильні, а підмінено лише прізвище. Такий фейк найважче помітити.'] },
+
+ { tag:'Одиниці вимірювання · зображення', q:'Чи правильні всі значення в таблиці?', truth:true,
+   media:SVG_UNITS, cap:'Картка від ШІ-помічника: одиниці вимірювання інформації.',
+   why:['Це правда. 1 байт = 8 біт, а кожна наступна одиниця (Кбайт, Мбайт, Гбайт) більша за попередню в 1024 рази.','Іноді ШІ-матеріали правильні. Перевірка потрібна, щоб не вірити й не відкидати їх «на око».'] },
+
+ { tag:'Обмеження ШІ', q:'Чи правдиве твердження ШІ про самого себе?', truth:true,
+   chat:[['user','Хто виграв Лігу чемпіонів минулого тижня?'],
+         ['ai','Я не можу знати про події, які сталися після завершення мого навчання, якщо в мене немає доступу до пошуку. Результат матчу краще перевірити на сайті УЄФА або в новинах.']],
+   why:['Це правда. Мовна модель навчається на даних до певної дати. Про свіжі події вона не знає, якщо не підключена до пошуку.','Така відповідь чесна. Небезпечніше, коли чат-бот упевнено вигадує результат матчу.'] },
+
+ { tag:'Обмеження ШІ', q:'Чи правдива відповідь ШІ?', truth:false,
+   chat:[['user','Скільки разів літера «р» зустрічається в слові «програмування»?'],
+         ['ai','У слові «програмування» літера «р» зустрічається тричі.']],
+   why:['Це фейк. У слові «програмування» літера «р» трапляється двічі: п-<b>р</b>-о-г-<b>р</b>-а-м-у-в-а-н-н-я.','Мовні моделі обробляють текст частинами слів, а не окремими літерами, тому прості на вигляд завдання на підрахунок літер їм часто дається погано.'] }
+];
+
+/* ---------- Логіка ---------- */
+var state, casesEl = document.getElementById('cases');
+function esc(s){return s}
+function render(){
+  state = CASES.map(function(){return {done:false, ok:false}});
+  casesEl.innerHTML = '';
+  CASES.forEach(function(c, i){
+    var el = document.createElement('article');
+    el.className = 'case'; el.id = 'case'+(i+1);
+    var h = '<div class="case-head"><span class="num">Ситуація '+(i+1)+' з 12</span><span class="tag">'+c.tag+'</span></div>';
+    if (c.chat){
+      h += '<div class="chat">' + c.chat.map(function(m){
+        return m[0]==='user'
+          ? '<div class="msg user">'+m[1]+'</div>'
+          : '<div class="msg ai"><span class="who">ШІ-чат</span>'+m[1]+'</div>';
+      }).join('') + '</div>';
+    } else {
+      h += '<figure class="shot">'+c.media+'<figcaption>'+c.cap+'</figcaption></figure>';
+      if (c.after){
+        h += '<div class="chat">'+c.after.map(function(m){return '<div class="msg ai"><span class="who">ШІ-чат</span>'+m[1]+'</div>'}).join('')+'</div>';
+      }
+    }
+    h += '<fieldset style="border:0;padding:0;margin:0;min-width:0"><legend class="q" style="padding:0">'+c.q+'</legend>';
+    h += '<div class="choices">'
+       + '<label class="choice" data-v="true"><input type="radio" name="q'+i+'" value="true"><span>Правда</span></label>'
+       + '<label class="choice" data-v="false"><input type="radio" name="q'+i+'" value="false"><span>Фейк</span></label></div></fieldset>';
+    h += '<div class="actions"><button class="check" type="button" disabled>Перевірити</button><span class="hint">Спершу оберіть відповідь</span></div>';
+    h += '<div class="out" aria-live="polite"></div>';
+    el.innerHTML = h;
+    casesEl.appendChild(el);
+
+    var btn = el.querySelector('.check'), hint = el.querySelector('.hint');
+    el.querySelectorAll('input').forEach(function(inp){
+      inp.addEventListener('change', function(){ btn.disabled = false; hint.textContent = ''; });
+    });
+    btn.addEventListener('click', function(){ check(i, el); });
+  });
+  document.getElementById('result').hidden = true;
+  update();
+}
+function check(i, el){
+  var sel = el.querySelector('input:checked'); if(!sel || state[i].done) return;
+  var c = CASES[i], picked = sel.value === 'true', ok = (picked === c.truth);
+  state[i] = {done:true, ok:ok};
+  el.querySelectorAll('.choice').forEach(function(l){
+    var v = l.getAttribute('data-v') === 'true';
+    l.querySelector('input').disabled = true;
+    if (v === c.truth) l.classList.add('is-right');
+    else if (v === picked) l.classList.add('is-wrong');
+  });
+  var btn = el.querySelector('.check'); btn.disabled = true; btn.textContent = 'Перевірено';
+  el.querySelector('.hint').textContent = '';
+  var out = el.querySelector('.out');
+  out.innerHTML = '<div class="verdict '+(ok?'ok':'bad')+'"><h3>'+(ok?'✓ Правильно':'✗ Неправильно')+'</h3>'
+    + '<p class="truth">Це була '+(c.truth?'правдива інформація':'фейкова інформація')+'</p>'
+    + c.why.map(function(t){return '<p>'+t+'</p>'}).join('') + '</div>';
+  update();
+  if (state.every(function(s){return s.done})) showResult();
+}
+function update(){
+  var d = state.filter(function(s){return s.done}).length, sc = state.filter(function(s){return s.ok}).length;
+  document.getElementById('doneCount').textContent = d;
+  document.getElementById('scoreNow').textContent = sc;
+  document.getElementById('fill').style.width = (d/12*100)+'%';
+}
+function showResult(){
+  var sc = state.filter(function(s){return s.ok}).length;
+  var r = document.getElementById('result');
+  document.getElementById('finalScore').textContent = sc;
+  var rank, txt;
+  if (sc >= 11){ rank='Фактчекер-експерт'; txt='Ви помітили майже всі підміни. Так тримати: перевіряйте навіть те, що звучить дуже переконливо.'; }
+  else if (sc >= 8){ rank='Уважний перевіряльник'; txt='Добрий результат. Придивіться до ситуацій із позначкою ✗: саме на таких деталях ШІ найчастіше помиляється.'; }
+  else if (sc >= 5){ rank='Є куди рости'; txt='Частину фейків ви пропустили. Перечитайте пояснення й наступного разу перевіряйте імена, дати й розрахунки.'; }
+  else { rank='Довіряй, але перевіряй'; txt='Фейки від ШІ звучать дуже переконливо, тому їх легко пропустити. Перегляньте пояснення й зіграйте ще раз.'; }
+  document.getElementById('rank').textContent = rank;
+  document.getElementById('rankText').textContent = txt;
+  document.getElementById('dots').innerHTML = state.map(function(s,i){
+    return '<a class="'+(s.ok?'ok':'bad')+'" href="#case'+(i+1)+'" title="Ситуація '+(i+1)+': '+(s.ok?'правильно':'неправильно')+'">'+(i+1)+'</a>';
+  }).join('');
+  r.hidden = false;
+  r.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+}
+document.getElementById('again').addEventListener('click', function(){
+  render(); window.scrollTo({top:0});
+});
+render();
+</script>
+
+</body></html>
